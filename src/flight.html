@@ -22,10 +22,7 @@
     <form [formGroup]="form" (ngSubmit)="submit()">
       <fieldset [disabled]="busy()">
         @let fields = form.controls;
-        <label>Airline
-          <input formControlName="airline" placeholder="Delta Air Lines" required>
-          @if (fields.airline.touched && fields.airline.invalid) { <em>Enter an airline.</em> }
-        </label>
+        <app-airline [control]="fields.airline" />
         <label>Flight number
           <input formControlName="flightNumber" placeholder="DL 245" required>
           @if (fields.flightNumber.touched && fields.flightNumber.invalid) { <em>Enter a flight number.</em> }

@@ -14,3 +14,5 @@ jobs:
       - run: npm test
       - run: echo "export const token = 'ci-placeholder';" > src/challenge-token.ts
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e -- tests/features.spec.ts --reporter=list

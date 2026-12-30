@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { sendPasswordResetEmail, signInWithEmailAndPassword } from 'firebase/auth';
 import { AUTH } from './auth';
 
 @Component({
@@ -20,16 +20,29 @@ import { AUTH } from './auth';
           <path transform="translate(247 47) rotate(-39)" fill="white" d="M0 0L-8 -16H-2L8 -4H30L13 -39H21L48 -4H64Q82 0 64 4H48L21 39H13L30 4H8L-2 16H-8Z"/>
         </svg>
       </aside>
-      <form [formGroup]="form" (ngSubmit)="login()">
+      <form [formGroup]="form" (ngSubmit)="resetMode() ? resetPassword() : login()">
         <small>PASSENGER PORTAL</small>
-        <h2>Sign in</h2>
-        <label>Email address<input type="email" autocomplete="email" formControlName="email" required></label>
-        <label>Password
-          <input [type]="visible() ? 'text' : 'password'" autocomplete="current-password" formControlName="password" required>
-        </label>
-        <button type="button" class="link" (click)="visible.set(!visible())">{{visible() ? 'Hide' : 'Show'}} password</button>
+        <h2>{{resetMode() ? 'Reset password' : 'Sign in'}}</h2>
+        @if (resetMode()) { <p>Enter your account email to request a reset link.</p> }
+        <label>Email address<input type="email" [readOnly]="busy() || sent()" autocomplete="email" formControlName="email" required></label>
+        @if (resetMode()) {
+          @if (sent()) {
+            <p role="status">If this email has an account, check your inbox and spam folder for a reset link.</p>
+          } @else {
+            <button [disabled]="busy()">{{busy() ? 'Sending…' : 'Send reset link'}}</button>
+          }
+          <button type="button" class="link" [disabled]="busy()" (click)="switchMode(false)">Back to sign in</button>
+        } @else {
+          <label>Password
+            <input [type]="visible() ? 'text' : 'password'" autocomplete="current-password" formControlName="password" required>
+          </label>
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap">
+            <button type="button" class="link" (click)="visible.set(!visible())">{{visible() ? 'Hide' : 'Show'}} password</button>
+            <button type="button" class="link" [disabled]="busy()" (click)="switchMode(true)">Forgot password?</button>
+          </div>
+          <button [disabled]="busy()">{{busy() ? 'Signing in…' : 'Sign in →'}}</button>
+        }
         @if (error()) { <p role="alert">{{error()}}</p> }
-        <button [disabled]="busy()">{{busy() ? 'Signing in…' : 'Sign in →'}}</button>
       </form>
     </main>`
 })
@@ -43,6 +56,37 @@ export class Login {
   busy = signal(false);
   visible = signal(false);
   error = signal('');
+
+  resetMode = signal(false);
+  sent = signal(false);
+
+  switchMode(reset: boolean) {
+    this.resetMode.set(reset);
+    this.visible.set(false);
+    this.sent.set(false);
+    this.error.set('');
+    this.form.controls.password.reset();
+  }
+
+  async resetPassword() {
+    if (this.busy() || this.sent()) return;
+    const email = this.form.controls.email;
+    if (email.invalid) return this.error.set('Enter a valid email address.');
+    this.busy.set(true);
+    this.error.set('');
+    try {
+      await sendPasswordResetEmail(this.auth, email.value);
+      this.sent.set(true);
+    } catch (err) {
+      if (err instanceof Error && 'code' in err && err.code === 'auth/user-not-found') {
+        this.sent.set(true);
+      } else {
+        this.error.set('Could not request a reset link. Please try again later.');
+      }
+    } finally {
+      this.busy.set(false);
+    }
+  }
 
   async login() {
     if (this.busy()) return;

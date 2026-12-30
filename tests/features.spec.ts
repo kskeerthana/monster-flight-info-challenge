@@ -1,0 +1,54 @@
+import { test, expect } from '@playwright/test';
+
+const email = 'guest@example.com';
+
+test.beforeEach(async ({page}) => {
+  await page.route('**/firebase.json', route => route.fulfill({
+    json: { apiKey: 'test-key', projectId: 'demo-arrivio', appId: 'demo-app' }
+  }));
+  await page.route('https://identitytoolkit.googleapis.com/**', async route => {
+    const url = route.request().url();
+    const user = { localId: 'guest', email, emailVerified: true };
+    if (url.includes('sendOobCode')) return route.fulfill({json: {email}});
+    if (url.includes('accounts:lookup')) return route.fulfill({json: {users: [user]}});
+    if (url.includes('signInWithPassword')) return route.fulfill({
+      json: {...user, idToken: 'fake-token', refreshToken: 'fake-refresh', expiresIn: '3600'}
+    });
+    return route.abort();
+  });
+  await page.goto('/login');
+});
+
+test('requests a reset link without requiring a password', async ({page}) => {
+  await page.getByText('Forgot password?').click();
+  await page.getByText('Send reset link').click();
+  await expect(page.getByRole('alert')).toContainText('valid email');
+  await page.getByLabel('Email address').fill(email);
+  const request = page.waitForRequest('**/accounts:sendOobCode*');
+  await page.getByText('Send reset link').click();
+  expect((await request).postDataJSON()).toMatchObject({requestType:'PASSWORD_RESET', email});
+  await expect(page.getByRole('status')).toContainText('check your inbox');
+  await page.getByText('Back to sign in').click();
+  await expect(page.getByLabel('Email address')).toHaveValue(email);
+});
+
+test('filters and browses airlines without changing the flight number', async ({page}) => {
+  await page.getByLabel('Email address').fill(email);
+  await page.getByLabel('Password', {exact:true}).fill('test-password');
+  await page.getByRole('button', {name:/Sign in/}).click();
+  const number = page.getByLabel('Flight number');
+  await number.fill('0012');
+  const field = page.getByRole('combobox');
+  await field.fill('deLt');
+  await expect(page.getByRole('option')).toHaveCount(1);
+  await field.press('ArrowDown');
+  await field.press('Enter');
+  await expect(field).toHaveValue('Delta Air Lines');
+  await page.getByRole('button', {name:'Browse all airlines'}).click();
+  await page.getByRole('option', {name:'United Airlines'}).click();
+  await expect(field).toHaveValue('United Airlines');
+  await field.fill('My local airline');
+  await field.press('Tab');
+  await expect(field).toHaveValue('My local airline');
+  await expect(number).toHaveValue('0012');
+});

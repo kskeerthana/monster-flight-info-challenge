@@ -1,3 +1,4 @@
+import { Airline } from "./airline";
 import { token } from './challenge-token';
 import { Component, Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
@@ -18,7 +19,7 @@ export class FlightService {
 }
 
 @Component({
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, Airline],
   templateUrl: './flight.html'
 })
 export class Flight {
