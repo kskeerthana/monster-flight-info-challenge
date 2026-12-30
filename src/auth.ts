@@ -6,8 +6,8 @@ import { Auth, getAuth, browserSessionPersistence, setPersistence } from 'fireba
 export const AUTH = new InjectionToken<Auth>('Firebase Auth');
 
 export async function initializeAuth() {
-  const local = ['localhost', '127.0.0.1'].includes(location.hostname);
-  const response = await fetch(local ? '/firebase.json' : '/__/firebase/init.json');
+  const configLink = document.querySelector<HTMLLinkElement>('#firebase-config')!;
+  const response = await fetch(configLink.href);
   if (!response.ok) throw new Error('Firebase configuration unavailable');
   const config = await response.json();
   if (!config.apiKey || !config.projectId) throw new Error('Invalid Firebase configuration');

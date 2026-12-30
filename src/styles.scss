@@ -1,8 +1,6 @@
 * { box-sizing: border-box }
 body {
-  margin: 0;
   color: #112f49;
-  background: linear-gradient(150deg,#dfedf4,#f5f9fc 65%,#d7eae9) fixed;
   font: 16px/1.5 system-ui, sans-serif;
 }
 app-root { display: grid; min-height: 100dvh; align-content: center; padding: 24px }
@@ -52,4 +50,12 @@ article p { margin: 6px 0 }
   aside { padding: 22px; overflow: hidden }
   aside svg { width: 145px; right: 0; left: auto }
   aside h1, aside p { display: none }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .login, .flight { animation: arrive 160ms ease-out }
+}
+@keyframes arrive {
+  from { opacity: 0 }
+  to { opacity: 1 }
 }

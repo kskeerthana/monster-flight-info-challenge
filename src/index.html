@@ -1,5 +1,29 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><title>Arrivio | Flight details</title>
-<base href="/"><meta name="viewport" content="width=device-width,initial-scale=1">
-</head><body><app-root>Loading Arrivio…</app-root></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Arrivio | Flight details</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    body {
+      margin: 0;
+      background: linear-gradient(150deg,#dfedf4,#f5f9fc 65%,#d7eae9) fixed;
+    }
+  </style>
+  <script>
+    const configLink = document.createElement('link');
+    configLink.rel = 'preload';
+    configLink.as = 'fetch';
+    configLink.crossOrigin = 'anonymous';
+    configLink.href = ['localhost', '127.0.0.1'].includes(location.hostname)
+      ? '/firebase.json' : '/__/firebase/init.json';
+    configLink.id = 'firebase-config';
+    document.head.appendChild(configLink);
+  </script>
+</head>
+<body>
+  <app-root></app-root>
+  <noscript>Enable JavaScript to sign in to Arrivio.</noscript>
+</body>
+</html>

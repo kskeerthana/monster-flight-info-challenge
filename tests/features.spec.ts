@@ -60,3 +60,18 @@ test('filters and browses airlines without changing the flight number', async ({
   await expect(field).toHaveValue('My local airline');
   await expect(number).toHaveValue('0012');
 });
+
+test('keeps the login background while restoring the session', async ({page}) => {
+  const background = await page.locator('body').evaluate(body => getComputedStyle(body).backgroundImage);
+  let resume!: () => void;
+  const paused = new Promise<void>(resolve => { resume = resolve; });
+  await page.route('**/firebase.json', async route => {
+    await paused;
+    await route.fallback();
+  });
+  await page.reload({waitUntil:'domcontentloaded'});
+  await expect(page.locator('body')).toHaveCSS('background-image', background);
+  await expect(page.locator('app-root')).toBeEmpty();
+  resume();
+  await expect(page.getByRole('heading', {name:'Sign in'})).toBeVisible();
+});

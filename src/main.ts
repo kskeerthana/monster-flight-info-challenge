@@ -1,3 +1,4 @@
+import { Login } from './login';
 import { Component, inject } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideHttpClient } from '@angular/common/http';
@@ -26,7 +27,7 @@ initializeAuth().then(auth => bootstrapApplication(App, {
     { provide: AUTH, useValue: auth },
     provideHttpClient(),
     provideRouter([
-      { path: 'login', canActivate: [requireGuest], loadComponent: () => import('./login').then(m => m.Login) },
+      { path: 'login', canActivate: [requireGuest], component: Login },
       { path: 'flight', canActivate: [requireUser], loadComponent: () => import('./flight').then(m => m.Flight) },
       { path: '**', redirectTo: 'flight' }
     ])
