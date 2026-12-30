@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { endpoint, headers } from '../src/app/core/api.config';
+const endpoint = 'https://us-central1-crm-sdk.cloudfunctions.net/flightInfoChallenge';
 
 test('protects form, handles failure and confirms retry', async ({page}) => {
   const email = process.env['TEST_EMAIL'];
@@ -8,7 +8,7 @@ test('protects form, handles failure and confirms retry', async ({page}) => {
   let attempts = 0;
   await page.route(endpoint, async route => {
     const request = route.request();
-    expect(request.headers()).toMatchObject(headers);
+    expect(request.headers()['candidate']).toBe('Keerthana Srinivasan');
     expect(request.headers()["token"]).toBeTruthy();
     expect(request.method()).toBe('POST');
     expect(request.postDataJSON()).toEqual({

@@ -1,3 +1,5 @@
+import { API_CONFIG, createApiConfig } from './app/core/api.config';
+import { token } from './challenge-token';
 import { Login } from './app/features/login/login';
 import { Component, inject } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
@@ -38,6 +40,7 @@ class App {
 initializeAuth().then(auth => bootstrapApplication(App, {
   providers: [
     { provide: AUTH, useValue: auth },
+    { provide: API_CONFIG, useValue: createApiConfig(token) },
     provideHttpClient(),
     provideRouter([
       { path: 'login', canActivate: [requireGuest], component: Login },

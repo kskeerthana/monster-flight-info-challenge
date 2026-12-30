@@ -126,7 +126,10 @@ test('selects arrival time on mobile and submits exact local minutes', async ({p
   });
   const request = page.waitForRequest('**/flightInfoChallenge');
   await page.getByRole('button',{name:/Submit flight/}).click();
-  expect((await request).postDataJSON()).toMatchObject({arrivalTime:'15:37', arrivalDate:'2027-02-01', numOfGuests:2});
+  const submission = await request;
+  expect(submission.headers()['candidate']).toBe('Keerthana Srinivasan');
+  expect(submission.headers()['token']).toBeTruthy();
+  expect(submission.postDataJSON()).toMatchObject({arrivalTime:'15:37', arrivalDate:'2027-02-01', numOfGuests:2});
   await expect(page.getByText('Submitting…')).toBeDisabled();
   await page.locator('form').evaluate(form => (form as HTMLFormElement).requestSubmit());
   finish();

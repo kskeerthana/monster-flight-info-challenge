@@ -32,4 +32,6 @@ Run `npx firebase-tools login` and `npx firebase-tools deploy --only hosting --p
 
 Session persistence keeps login across refreshes in the same tab. The router waits for Firebase initialization. The confirmation summary lives only in memory. Dates and times stay in destination-local form without timezone conversion. The API is assumed to allow browser requests with custom headers and use HTTP 2xx for success. A timeout cannot determine whether the server accepted a submission, so retries are manual.
 
+At startup, `src/main.ts` provides the endpoint and request headers through the typed `API_CONFIG` injection token. Tests can supply `{ provide: API_CONFIG, useValue: testConfig }` to replace the configuration without editing `FlightService`.
+
 Verify the candidate spelling in src/app/core/api.config.ts before live submission. The provided token is visible in browser requests. The guard controls access to the form only. Server-side protection would require an API that validates Firebase ID tokens or a trusted proxy with restricted upstream access.
