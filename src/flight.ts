@@ -1,7 +1,7 @@
 import { token } from './challenge-token';
 import { Component, Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { signOut } from 'firebase/auth';
 import { finalize, timeout } from 'rxjs';
@@ -33,7 +33,7 @@ export class Flight {
     flightNumber: ['', [Validators.required, Validators.pattern(/[a-z0-9]/i)]],
     arrivalDate: ['', Validators.required],
     arrivalTime: ['', Validators.required],
-    numOfGuests: [1, [Validators.required, Validators.min(1), c =>
+    numOfGuests: [1, [Validators.required, Validators.min(1), (c: AbstractControl) =>
       Number.isSafeInteger(c.value) ? null : { integer: true }]],
     comments: ['']
   });
