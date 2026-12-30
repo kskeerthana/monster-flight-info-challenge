@@ -1,0 +1,33 @@
+:host { min-width: 0 }
+.trigger {
+  margin: 6px 0 0; background: #fafcfe; border: 1px solid #abbecb; color: inherit;
+  display: flex; align-items: center; justify-content: space-between; min-height: 48px; font-weight: 400;
+  &.empty { color: #52677a }
+  &.invalid { border-color: #a52830 }
+  &:hover { border-color: #09675e }
+}
+dialog {
+  border: none; border-radius: 22px; padding: 22px; width: min(340px, 94vw);
+  max-width: 94vw; color: inherit; box-shadow: 0 22px 70px #112f4933;
+  &::backdrop { background: #112f4966 }
+}
+h2 { font-size: 23px; margin: 0 0 16px; letter-spacing: -.5px }
+button { margin: 0; color: inherit; background: transparent; padding: 6px; font-weight: 550 }
+button:hover { background: #d9ebe9 }
+button[aria-pressed=true], .done { color: white; background: #09675e }
+.readout {
+  display: grid; grid-template-columns: 1fr auto 1fr 56px; gap: 8px; align-items: center;
+  font-size: 30px; font-weight: 650;
+  input { margin: 0; font-size: 30px; padding: 8px 0; text-align: center; font-weight: 650 }
+  .selected { background: #e1f4ef; color: #09675e; border-color: #09675e }
+  button { font-size: 14px }
+}
+.dial {
+  position: relative; margin: 18px auto 10px; width: min(260px,100%); aspect-ratio: 1;
+  background: #eff5f8; border-radius: 50%;
+  button { position: absolute; transform: translate(-50%,-50%); width: 17%; aspect-ratio: 1; border-radius: 50% }
+  &::after { content: ''; position: absolute; inset: 48%; background: #09675e; border-radius: 50% }
+}
+.hand { position: absolute; bottom: 50%; left: calc(50% - 1px); height: 32%; width: 2px; background: #09675e; transform-origin: bottom center }
+.hint { font-size: 13px; color: #52677a; text-align: center }
+footer { display: flex; gap: 12px; margin-top: 18px; button { padding: 10px } }

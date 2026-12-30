@@ -75,3 +75,38 @@ test('keeps the login background while restoring the session', async ({page}) =>
   resume();
   await expect(page.getByRole('heading', {name:'Sign in'})).toBeVisible();
 });
+
+test('selects arrival time on mobile and submits exact local minutes', async ({page}) => {
+  await page.setViewportSize({width: 375, height: 667});
+  await page.getByLabel('Email address').fill(email);
+  await page.getByLabel('Password', {exact:true}).fill('test-password');
+  await page.getByRole('button', {name:/Sign in/}).click();
+  const time = page.locator('#time-picker');
+  const click = (name: string) => page.getByRole('button', {name, exact:true}).click();
+  await time.click();
+  await click('Hour 12');
+  await click('Minute 05');
+  await click('AM');
+  await click('Done');
+  await expect(time).toContainText('12:05 AM');
+  await time.click();
+  await click('Hour 9');
+  await click('Cancel');
+  await expect(time).toContainText('12:05 AM');
+  await time.click();
+  await click('Hour 3');
+  await click('PM');
+  const minute = page.getByRole('textbox', {name:'Minute'});
+  await minute.fill('67');
+  await expect(page.getByText('Done')).toBeDisabled();
+  await minute.fill('37');
+  await click('Done');
+  await expect(time).toContainText('3:37 PM');
+  await page.getByRole('combobox').fill('Delta');
+  await page.getByLabel('Flight number').fill('004');
+  await page.getByLabel('Arrival date').fill('2027-02-01');
+  await page.route('**/flightInfoChallenge', route => route.fulfill({body:'ok'}));
+  const request = page.waitForRequest('**/flightInfoChallenge');
+  await page.getByRole('button',{name:/Submit flight/}).click();
+  expect((await request).postDataJSON().arrivalTime).toBe('15:37');
+});

@@ -31,10 +31,7 @@
           <input formControlName="arrivalDate" type="date" required>
           @if (fields.arrivalDate.touched && fields.arrivalDate.invalid) { <em>Select a date.</em> }
         </label>
-        <label>Arrival time
-          <input formControlName="arrivalTime" type="time" required>
-          @if (fields.arrivalTime.touched && fields.arrivalTime.invalid) { <em>Select a time.</em> }
-        </label>
+        <app-clock [control]="fields.arrivalTime" />
         <label>Number of guests
           <input formControlName="numOfGuests" type="number" min="1" step="1" required>
           @if (fields.numOfGuests.touched && fields.numOfGuests.invalid) { <em>Enter a positive whole number.</em> }

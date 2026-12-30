@@ -1,3 +1,4 @@
+import { Clock } from "./clock";
 import { Airline } from "./airline";
 import { token } from './challenge-token';
 import { Component, Injectable, inject, signal } from '@angular/core';
@@ -19,7 +20,7 @@ export class FlightService {
 }
 
 @Component({
-  imports: [ReactiveFormsModule, Airline],
+  imports: [ReactiveFormsModule, Airline, Clock],
   templateUrl: './flight.html'
 })
 export class Flight {
