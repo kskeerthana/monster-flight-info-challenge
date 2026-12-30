@@ -1,16 +1,16 @@
 <label for="time-picker">Arrival time</label>
 <button type="button" id="time-picker" class="trigger" aria-haspopup="dialog"
   [class.empty]="!control().value" [class.invalid]="control().touched && control().invalid"
-  (click)="open(dialog)">
+  #trigger popovertarget="clock-panel">
   {{display}}
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
     <circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>
   </svg>
 </button>
 @if (control().touched && control().invalid) { <em>Select a time.</em> }
-<dialog #dialog aria-labelledby="clock-title" (close)="control().markAsTouched()"
-  (keydown.enter)="$event.stopPropagation()">
-  <h2 id="clock-title">Arrival time</h2>
+<div #dialog id="clock-panel" popover="auto" role="dialog" aria-label="Arrival time"
+  (beforetoggle)="prepare($event, trigger, dialog)"
+  (window:scroll)="position(trigger, dialog)" (window:resize)="position(trigger, dialog)">
   <div class="readout">
     <input aria-label="Hour" inputmode="numeric" maxlength="2" [value]="hour" #hours
       [class.selected]="!minutes" (focus)="minutes = false; hours.select()"
@@ -35,7 +35,7 @@
   </div>
   <div class="hint" aria-live="polite">{{ valid ? (minutes ? 'Choose minutes or type an exact value.' : 'Choose the hour.') : 'Use hours 1–12 and minutes 00–59.' }}</div>
   <footer>
-    <button type="button" (click)="dialog.close()">Cancel</button>
+    <button type="button" (click)="dialog.hidePopover()">Cancel</button>
     <button type="button" class="done" [disabled]="!valid" (click)="save(dialog)">Done</button>
   </footer>
-</dialog>
+</div>

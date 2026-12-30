@@ -25,13 +25,32 @@ export class Clock {
     return (+h % 12 || 12) + ':' + m + (+h >= 12 ? ' PM' : ' AM');
   }
 
-  open(dialog: HTMLDialogElement) {
+  prepare(event: Event, trigger: HTMLElement, panel: HTMLElement) {
+    if ((event as ToggleEvent).newState === 'closed') {
+      this.control().markAsTouched();
+      return;
+    }
     const [h, m] = (this.control().value || '12:00').split(':');
     this.hour = String(+h % 12 || 12);
     this.minute = m;
     this.pm = +h >= 12;
     this.minutes = false;
-    dialog.showModal();
+    requestAnimationFrame(() => {
+      panel.scrollTop = 0;
+      this.position(trigger, panel);
+    });
+  }
+
+  position(trigger: HTMLElement, panel: HTMLElement) {
+    if (!panel.matches(':popover-open')) return;
+    const rect = trigger.getBoundingClientRect();
+    const gap = 8;
+    const below = window.innerHeight - rect.bottom - 2 * gap;
+    const above = rect.top - 2 * gap;
+    const flip = below < panel.scrollHeight + 2 && above > below;
+    panel.style.maxHeight = Math.max(0, flip ? above : below) + 'px';
+    panel.style.top = (flip ? rect.top - panel.offsetHeight - gap : rect.bottom + gap) + 'px';
+    panel.style.left = Math.max(gap, Math.min(rect.left, window.innerWidth - panel.offsetWidth - gap)) + 'px';
   }
 
   get valid() {
@@ -50,11 +69,11 @@ export class Clock {
     }
   }
 
-  save(dialog: HTMLDialogElement) {
+  save(dialog: HTMLElement) {
     if (!this.valid) return;
     const hours = +this.hour % 12 + (this.pm ? 12 : 0);
     this.control().setValue(String(hours).padStart(2, '0') + ':' + this.minute.padStart(2, '0'));
     this.control().markAsDirty();
-    dialog.close();
+    dialog.hidePopover();
   }
 }

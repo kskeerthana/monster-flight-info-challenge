@@ -84,6 +84,21 @@ test('selects arrival time on mobile and submits exact local minutes', async ({p
   const time = page.locator('#time-picker');
   const click = (name: string) => page.getByRole('button', {name, exact:true}).click();
   await time.click();
+  const panel = page.getByRole('dialog', {name:'Arrival time'});
+  await expect(panel).toBeVisible();
+  expect(await page.locator('dialog:modal').count()).toBe(0);
+  await expect.poll(async () => {
+    const box = await panel.boundingBox();
+    const anchor = await time.boundingBox();
+    return box && anchor && box.x >= 0 && box.x + box.width <= 375 &&
+      (box.y >= anchor.y + anchor.height || box.y + box.height <= anchor.y);
+  }).toBeTruthy();
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  await time.click();
+  await page.mouse.click(4, 4);
+  await expect(panel).toBeHidden();
+  await time.click();
   await click('Hour 12');
   await click('Minute 05');
   await click('AM');
