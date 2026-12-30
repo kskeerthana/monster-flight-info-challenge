@@ -24,10 +24,20 @@ test('requests a reset link without requiring a password', async ({page}) => {
   await page.getByText('Send reset link').click();
   await expect(page.getByRole('alert')).toContainText('valid email');
   await page.getByLabel('Email address').fill(email);
+  let release!: () => void;
+  const pending = new Promise<void>(resolve => { release = resolve; });
+  await page.route('**/accounts:sendOobCode*', async route => {
+    await pending;
+    await route.fallback();
+  });
   const request = page.waitForRequest('**/accounts:sendOobCode*');
   await page.getByText('Send reset link').click();
   expect((await request).postDataJSON()).toMatchObject({requestType:'PASSWORD_RESET', email});
+  await expect(page.getByText('Sending…')).toBeDisabled();
+  release();
   await expect(page.getByRole('status')).toContainText('check your inbox');
+  await page.getByText('Try another email').click();
+  await expect(page.getByLabel('Email address')).toBeEditable();
   await page.getByText('Back to sign in').click();
   await expect(page.getByLabel('Email address')).toHaveValue(email);
 });
@@ -94,8 +104,44 @@ test('selects arrival time on mobile and submits exact local minutes', async ({p
   await time.press('Tab');
   await page.getByRole('combobox', {name:'Airline'}).fill('Delta');
   await page.getByLabel('Flight number').fill('004');
-  await page.route('**/flightInfoChallenge', route => route.fulfill({body:'ok'}));
+  const guests = page.getByLabel('Number of guests');
+  await expect(page.getByLabel('Remove guest')).toBeDisabled();
+  await page.getByLabel('Add guest').click();
+  await page.getByLabel('Add guest').click();
+  await page.getByLabel('Remove guest').click();
+  await expect(guests).toHaveValue('2');
+  let count = 0;
+  let finish!: () => void;
+  const pending = new Promise<void>(resolve => { finish = resolve; });
+  await page.route('**/flightInfoChallenge', async route => {
+    count++;
+    await pending;
+    await route.fulfill({body:'ok'});
+  });
   const request = page.waitForRequest('**/flightInfoChallenge');
   await page.getByRole('button',{name:/Submit flight/}).click();
-  expect((await request).postDataJSON()).toMatchObject({arrivalTime:'15:37', arrivalDate:'2027-02-01'});
+  expect((await request).postDataJSON()).toMatchObject({arrivalTime:'15:37', arrivalDate:'2027-02-01', numOfGuests:2});
+  await expect(page.getByText('Submitting…')).toBeDisabled();
+  await page.locator('form').evaluate(form => (form as HTMLFormElement).requestSubmit());
+  finish();
+  await expect(page.getByRole('status')).toContainText('Flight details received');
+  expect(count).toBe(1);
+  await page.getByText('Submit another flight').click();
+  await expect(guests).toHaveValue('1');
+});
+
+test('toggles password visibility and remembers dark mode', async ({page}) => {
+  await page.emulateMedia({colorScheme:'light'});
+  await page.reload();
+  const password = page.getByLabel('Password', {exact:true});
+  await password.fill('test-only');
+  await page.getByText('Show password').click();
+  await expect(password).toHaveAttribute('type','text');
+  await page.getByText('Hide password').click();
+  await expect(password).toHaveAttribute('type','password');
+  await page.getByLabel('Use dark mode').click();
+  await page.reload();
+  await expect(page.locator('html')).toHaveCSS('color-scheme','dark');
+  await page.getByLabel('Use light mode').click();
+  await expect(page.locator('html')).toHaveCSS('color-scheme','light');
 });

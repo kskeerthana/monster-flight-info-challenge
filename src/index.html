@@ -10,8 +10,12 @@
       margin: 0;
       background: linear-gradient(150deg,#dfedf4,#f5f9fc 65%,#d7eae9) fixed;
     }
+    html.dark body { background: linear-gradient(150deg,#081623,#102b38 65%,#0c3032) fixed }
   </style>
   <script>
+    let theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    try { theme = localStorage.getItem('arrivio-theme') || theme; } catch {}
+    document.documentElement.classList.toggle('dark', theme === 'dark');
     const configLink = document.createElement('link');
     configLink.rel = 'preload';
     configLink.as = 'fetch';

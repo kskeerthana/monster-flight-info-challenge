@@ -75,11 +75,11 @@ function searchKey(value: string) {
     input { padding-right:42px }
     button.link { position:absolute; right:0; top:27px; width:44px; height:48px; font-size:22px }
     ul { position:absolute; z-index:2; width:100%; margin:4px 0; padding:4px; list-style:none;
-      background:white; border:1px solid #abbecb; border-radius:10px; max-height:220px;
+      background:var(--field); border:1px solid var(--line); border-radius:10px; max-height:220px;
       overflow:auto; box-shadow:0 10px 30px #112f4920 }
     li { padding:9px; font-size:15px; border-radius:6px }
     [role=option] { cursor:pointer }
-    [role=option]:hover, [aria-selected=true] { background:#def3ef; color:#084d4a }
+    [role=option]:hover, [aria-selected=true] { background:var(--mat-sys-secondary-container); color:var(--accent) }
   `
 })
 export class Airline {

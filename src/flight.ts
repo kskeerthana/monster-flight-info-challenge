@@ -1,3 +1,4 @@
+import { Theme } from './theme';
 import { provideNativeDateAdapter } from '@angular/material/core';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatTimepickerModule } from '@angular/material/timepicker';
@@ -22,7 +23,7 @@ export class FlightService {
 }
 
 @Component({
-  imports: [ReactiveFormsModule, Airline, MatDatepickerModule, MatTimepickerModule],
+  imports: [Theme, ReactiveFormsModule, Airline, MatDatepickerModule, MatTimepickerModule],
   providers: [provideNativeDateAdapter()],
   templateUrl: './flight.html'
 })
@@ -42,6 +43,15 @@ export class Flight {
       Number.isSafeInteger(c.value) ? null : { integer: true }]],
     comments: ['']
   });
+
+  adjustGuests(delta: number) {
+    const guests = this.form.controls.numOfGuests;
+    const next = guests.value + delta;
+    if (next > Number.MAX_SAFE_INTEGER) return;
+    guests.setValue(Number.isSafeInteger(next) ? Math.max(1, next) : 1);
+    guests.markAsDirty();
+    guests.markAsTouched();
+  }
 
   async logout() {
     try {

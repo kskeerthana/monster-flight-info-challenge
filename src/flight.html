@@ -1,5 +1,6 @@
 <header>
   <strong>✈ Arrivio</strong>
+  <app-theme />
   <button class="link" [disabled]="busy()" (click)="logout()">Sign out</button>
 </header>
 <main class="flight">
@@ -43,15 +44,21 @@
           <mat-timepicker #times interval="15m" />
           @if (fields.arrivalTime.touched && fields.arrivalTime.invalid) { <em>Enter a valid time.</em> }
         </div>
-        <label>Number of guests
-          <input formControlName="numOfGuests" type="number" min="1" step="1" required>
+        <div>
+          <label for="guests">Number of guests</label>
+          <div class="counter">
+            <button type="button" aria-label="Remove guest" [disabled]="fields.numOfGuests.value <= 1"
+              (click)="adjustGuests(-1)">−</button>
+            <input id="guests" formControlName="numOfGuests" type="number" inputmode="numeric" min="1" step="1" required>
+            <button type="button" aria-label="Add guest" (click)="adjustGuests(1)">+</button>
+          </div>
           @if (fields.numOfGuests.touched && fields.numOfGuests.invalid) { <em>Enter a positive whole number.</em> }
-        </label>
+        </div>
         <label class="wide">Comments (optional)
           <textarea rows="3" formControlName="comments" placeholder="Anything else we should know?"></textarea>
         </label>
       </fieldset>
-      <button [disabled]="busy()">{{busy() ? 'Submitting…' : 'Submit flight details →'}}</button>
+      <button [attr.aria-busy]="busy()" [disabled]="busy()" aria-live="polite">{{busy() ? 'Submitting…' : 'Submit flight details →'}}</button>
     </form>
   }
   @if (error()) { <p role="alert">{{error()}}</p> }

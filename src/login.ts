@@ -1,3 +1,4 @@
+import { Theme } from './theme';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -5,7 +6,7 @@ import { sendPasswordResetEmail, signInWithEmailAndPassword } from 'firebase/aut
 import { AUTH } from './auth';
 
 @Component({
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, Theme],
   template: `
     <main class="login">
       <aside>
@@ -21,26 +22,27 @@ import { AUTH } from './auth';
         </svg>
       </aside>
       <form [formGroup]="form" (ngSubmit)="resetMode() ? resetPassword() : login()">
-        <small>PASSENGER PORTAL</small>
+        <div class="row"><small>PASSENGER PORTAL</small><app-theme /></div>
         <h2>{{resetMode() ? 'Reset password' : 'Sign in'}}</h2>
         @if (resetMode()) { <p>Enter your account email to request a reset link.</p> }
         <label>Email address<input type="email" [readOnly]="busy() || sent()" autocomplete="email" formControlName="email" required></label>
         @if (resetMode()) {
           @if (sent()) {
             <p role="status">If this email has an account, check your inbox and spam folder for a reset link.</p>
+            <button type="button" class="link" (click)="switchMode(true)">Try another email</button>
           } @else {
-            <button [disabled]="busy()">{{busy() ? 'Sending…' : 'Send reset link'}}</button>
+            <button [disabled]="busy()" [attr.aria-busy]="busy()" aria-live="polite">{{busy() ? 'Sending…' : 'Send reset link'}}</button>
           }
-          <button type="button" class="link" [disabled]="busy()" (click)="switchMode(false)">Back to sign in</button>
+          <button type="button" class="link back" [disabled]="busy()" (click)="switchMode(false)">Back to sign in</button>
         } @else {
           <label>Password
-            <input [type]="visible() ? 'text' : 'password'" autocomplete="current-password" formControlName="password" required>
+            <input [readOnly]="busy()" [type]="visible() ? 'text' : 'password'" id="password" autocomplete="current-password" formControlName="password" required>
           </label>
-          <div style="display:flex;justify-content:space-between;flex-wrap:wrap">
-            <button type="button" class="link" (click)="visible.set(!visible())">{{visible() ? 'Hide' : 'Show'}} password</button>
+          <div class="row">
+            <button type="button" class="link" [disabled]="busy()" aria-controls="password" (click)="visible.set(!visible())">{{visible() ? 'Hide' : 'Show'}} password</button>
             <button type="button" class="link" [disabled]="busy()" (click)="switchMode(true)">Forgot password?</button>
           </div>
-          <button [disabled]="busy()">{{busy() ? 'Signing in…' : 'Sign in →'}}</button>
+          <button [disabled]="busy()" [attr.aria-busy]="busy()" aria-live="polite">{{busy() ? 'Signing in…' : 'Sign in →'}}</button>
         }
         @if (error()) { <p role="alert">{{error()}}</p> }
       </form>
@@ -80,6 +82,8 @@ export class Login {
     } catch (err) {
       if (err instanceof Error && 'code' in err && err.code === 'auth/user-not-found') {
         this.sent.set(true);
+      } else if (err instanceof Error && 'code' in err && err.code === 'auth/too-many-requests') {
+        this.error.set('Too many requests. Wait a few minutes before trying again.');
       } else {
         this.error.set('Could not request a reset link. Please try again later.');
       }
