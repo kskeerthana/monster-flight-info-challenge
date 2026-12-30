@@ -1,7 +1,7 @@
 import { Component, computed, input, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
-const airlines = [
+const mainAirlines = [
   'Aer Lingus', 'Aeromexico', 'Air Canada', 'Air China', 'Air France', 'Air India',
   'Air New Zealand', 'AirAsia', 'Alaska Airlines', 'Allegiant Air', 'All Nippon Airways',
   'American Airlines', 'Austrian Airlines', 'Avianca', 'British Airways', 'Cathay Pacific',
@@ -15,6 +15,34 @@ const airlines = [
   'TAP Air Portugal', 'Thai Airways', 'Turkish Airlines', 'United Airlines',
   'Virgin Atlantic', 'Virgin Australia', 'Vueling', 'WestJet', 'Wizz Air'
 ];
+
+// Include the passenger-facing brands as well as the operating airlines.
+const usCarriersAndBrands = [
+  'Advanced Air', 'Aero', 'Air Excursions', 'Air Flamenco',
+  'Air New England', 'Air Unlimited', 'Air Wisconsin', 'Airgate Aviation',
+  'Alaska Seaplanes', 'Aleutian Airways', 'American Eagle', 'Arctic Legacy Aviation', 'Avelo Airlines',
+  'Aztec Airways', 'Bering Air', 'Block Island Airlines', 'Boutique Air', 'Breeze Airways',
+  'Cape Air', 'CommuteAir', 'Contour Airlines', 'Delta Connection', 'Denver Air Connection',
+  'Endeavor Air', 'Envoy Air', 'Everts Air', 'Fly The Whale',
+  'Gem Air', 'GoJet Airlines', 'Grand Canyon Airlines', 'Grand Canyon Scenic Airlines',
+  'Grant Aviation', 'Griffing Flying Service', 'Horizon Air', 'Island Airways',
+  'Island Air Service', 'JSX', 'Kenai Aviation', 'Kenmore Air', 'Kenmore Air Express',
+  'Key Lime Air', 'Lānaʻi Air', 'Makers Air', 'Mesa Airlines',
+  'Micronesia Air Connection Services', 'Mokulele Airlines', 'Nantucket Airlines',
+  'New England Airlines', 'Northwest Sky Ferry', 'Pacific Air Charters',
+  'Penobscot Island Air', 'Piedmont Airlines', 'Prinair', 'PSA Airlines',
+  'Reeve Air Alaska', 'Reliant Air', 'Republic Airways', 'San Juan Airlines',
+  'Seaflight', 'Servant Air', 'SkyWest Airlines', 'SkyWest Charter',
+  'Southern Airways Express', 'Star Marianas Air', 'Surf Air', 'Taos Air', 'Tanana Air Service', 'Taquan Air',
+  'Tradewind Aviation', 'Tropic Ocean Airways', 'United Express', 'Utah Airways',
+  'Vieques Air Link', "Warbelow's Air Ventures", 'West Isle Air', 'Wright Air Service'
+];
+
+const airlines = [...mainAirlines, ...usCarriersAndBrands].sort((a, b) => a.localeCompare(b, 'en'));
+
+function searchKey(value: string) {
+  return value.normalize('NFD').replace(/[\p{M}ʻ’']/gu, '').trim().toLowerCase();
+}
 
 @Component({
   selector: 'app-airline',
@@ -59,10 +87,10 @@ export class Airline {
   open = signal(false);
   active = signal(-1);
   query = signal('');
-  matches = computed(() => airlines.filter(name => name.toLowerCase().includes(this.query())));
+  matches = computed(() => airlines.filter(name => searchKey(name).includes(this.query())));
 
   show(value: string) {
-    this.query.set(value.trim().toLowerCase());
+    this.query.set(searchKey(value));
     this.active.set(-1);
     this.open.set(true);
     document.getElementById('airlines')?.scrollTo(0, 0);

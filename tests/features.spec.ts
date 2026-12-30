@@ -40,13 +40,21 @@ test('filters and browses airlines without changing the flight number', async ({
   await number.fill('0012');
   const field = page.getByRole('combobox');
   await field.fill('deLt');
-  await expect(page.getByRole('option')).toHaveCount(1);
+  await expect(page.getByRole('option')).toHaveCount(2);
   await field.press('ArrowDown');
   await field.press('Enter');
   await expect(field).toHaveValue('Delta Air Lines');
   await page.getByRole('button', {name:'Browse all airlines'}).click();
   await page.getByRole('option', {name:'United Airlines'}).click();
   await expect(field).toHaveValue('United Airlines');
+  for (const [query, name] of [
+    ['bree', 'Breeze Airways'], ['avelo', 'Avelo Airlines'], ['skyw', 'SkyWest Airlines'],
+    ['united ex', 'United Express'], ['lanai', 'Lānaʻi Air'], ['cape', 'Cape Air']
+  ]) {
+    await field.fill(query);
+    await page.getByRole('option', {name, exact: true}).click();
+    await expect(field).toHaveValue(name);
+  }
   await field.fill('My local airline');
   await field.press('Tab');
   await expect(field).toHaveValue('My local airline');
