@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.angular/
+.firebase/
+*.log
+.env*
+public/firebase.json
+playwright-report/
+test-results/
+.DS_Store
+src/challenge-token.ts
