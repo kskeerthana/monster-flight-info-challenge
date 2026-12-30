@@ -1,1 +1,12 @@
-{"hosting":{"public":"dist/arrivio/browser","rewrites":[{"source":"**","destination":"/index.html"}]}}
+{
+  "hosting": {
+    "public": "dist/arrivio/browser",
+    "headers": [
+      {
+        "source": "**",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      }
+    ],
+    "rewrites": [{ "source": "**", "destination": "/index.html" }]
+  }
+}

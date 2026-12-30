@@ -1,7 +1,7 @@
 {
   "name":"arrivio","private":true,
   "scripts":{
-    "start":"ng serve","build":"ng build",
+    "start":"ng serve","build":"ng build --output-hashing=all",
     "test":"node --experimental-strip-types --test tests/*.test.mjs",
     "e2e":"playwright test"
   },
