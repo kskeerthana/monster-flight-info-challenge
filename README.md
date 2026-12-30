@@ -1,37 +1,55 @@
 # Arrivio
 
-Angular 21 flight arrival form with Firebase email/password authentication and Firebase Hosting.
+Arrivio is a small Angular 21 app for sharing flight arrival details. It uses Firebase for sign-in and hosting.
 
-## Code organization
+[Open Arrivio](https://arrivio-flight-info.web.app) and sign in with the reviewer account shared separately.
 
-Under `src/app`, `features/login` handles sign-in and password recovery. `features/flight` owns the form, airline picker and receipt. Both use the theme switch in `shared`.
+Enter your flight number, airline, and guest count. Use the local date and time at your destination. If your airline is missing from the list, you can type its name. Comments are optional.
 
-- `core` keeps Firebase initialization, session operations, route guards and API configuration together.
-- `models` defines the submission contract, `utils` prepares local dates and payloads, and `services` sends the HTTP request.
-- `src/styles/_theme.scss` defines the palette and Material typography. `src/styles.scss` applies the global layout and text styles.
+After a successful submission, you’ll see a summary of your flight. If the request fails, your details stay in the form so you can try again.
 
-## Local development
+## Run locally
 
-Use Node 22.22 or later in the Node 22 series. Create `src/challenge-token.ts` with `export const token = "YOUR_ENCODED_CHALLENGE_TOKEN";` using the supplied header value. This file is excluded from Git. Run `npm install` and keep the resulting package-lock.json in version control.
+Use Node.js 22.22 or a later 22.x release. From the project folder, run `npm install`.
 
-1. Register a web app in your Firebase project. Enable Email/Password in Authentication and create a reviewer user. Share its credentials privately.
-2. Save the Firebase web configuration object as valid JSON in `public/firebase.json` for local development. Include apiKey, authDomain, projectId and appId. Never use service account credentials. The local file is ignored by Git.
-3. Run `npm start` and visit http://localhost:4200. Local development uses real Firebase sign-in and sends real submissions unless intercepted by tests.
+In Firebase, register a web app, enable email and password sign-in, and create a test user. Then add two files that Git ignores.
 
-## Verification
+- `public/firebase.json` holds the Firebase web app configuration. Copy the configuration object from Firebase project settings and save it as valid JSON.
+- `src/challenge-token.ts` holds the token from the challenge instructions. Use the original encoded value in place of the example below.
 
-- `npm test` runs payload tests with Node.
-- Run `npx playwright install chromium`, set TEST_EMAIL and TEST_PASSWORD in the shell for a test user, then run `npm run e2e` with port 4200 free. The test uses Firebase Auth and intercepts the challenge POST.
-- `npm run build` creates the browser bundle. Check direct navigation to /flight and refresh after deployment.
+```ts
+export const token = 'YOUR_CHALLENGE_TOKEN';
+```
 
-## Hosting
+Run `npm start` and open [localhost:4200](http://localhost:4200).
 
-Run `npx firebase-tools login` and `npx firebase-tools deploy --only hosting --project arrivio-flight-info` after building. Use the same project as Authentication. Production reads the web configuration from Firebase Hosting's reserved /__/firebase/init.json URL. Remove the local public/firebase.json before building for deployment if using a separate development project.
+The local app sends real submissions to the challenge API. The browser tests below intercept those requests.
 
-## Design and assumptions
+## Run the tests
 
-Session persistence keeps login across refreshes in the same tab. The router waits for Firebase initialization. The confirmation summary lives only in memory. Dates and times stay in destination-local form without timezone conversion. The API is assumed to allow browser requests with custom headers and use HTTP 2xx for success. A timeout cannot determine whether the server accepted a submission, so retries are manual.
+Run `npm test` for the unit tests.
 
-At startup, `src/main.ts` provides the endpoint and request headers through the typed `API_CONFIG` injection token. Tests can supply `{ provide: API_CONFIG, useValue: testConfig }` to replace the configuration without editing `FlightService`.
+For browser tests, stop the local server first. Playwright starts its own server on port 4200. These tests simulate Firebase sign-in, so you can run them without a test account.
 
-Verify the candidate spelling in src/app/core/api.config.ts before live submission. The provided token is visible in browser requests. The guard controls access to the form only. Server-side protection would require an API that validates Firebase ID tokens or a trusted proxy with restricted upstream access.
+```sh
+npx playwright install chromium
+npm run e2e -- tests/features.spec.ts
+```
+
+To also test sign-in against Firebase, set `TEST_EMAIL` and `TEST_PASSWORD` in your shell and run `npm run e2e`.
+
+## Deploy to Firebase
+
+The hosted app reads its configuration from Firebase Hosting. If you use a separate Firebase project for development, move `public/firebase.json` out of the public folder before building.
+
+```sh
+npm run build
+npx firebase-tools login
+npx firebase-tools deploy --only hosting --project arrivio-flight-info
+```
+
+## How the app is organized
+
+The sign-in and flight screens live in `src/app/features`. The flight form keeps the arrival date and time as entered and sends them through `FlightService`.
+
+Angular provides the API endpoint and headers through `API_CONFIG`, defined in `src/app/core/api.config.ts`. Keeping the token out of Git prevents it from appearing in the repository, but anyone using the app can see it in the browser’s network requests.
