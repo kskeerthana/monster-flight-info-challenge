@@ -28,12 +28,9 @@ test('protects form, handles failure and confirms retry', async ({page}) => {
   expect(attempts).toBe(0);
   await page.getByLabel('Airline').fill('Delta');
   await page.getByLabel('Flight number').fill('0012');
-  await page.getByLabel('Arrival date').fill('2027-02-01');
-  await page.locator('#time-picker').click();
-  await page.getByRole('button', {name:'AM', exact:true}).click();
-  await page.getByRole('button', {name:'Hour 12'}).click();
-  await page.getByRole('button', {name:'Minute 05'}).click();
-  await page.getByText('Done').click();
+  await page.locator('#arrival-date').fill('02/01/2027');
+  await page.locator('#arrival-time').fill('12:05 AM');
+  await page.locator('#arrival-time').press('Tab');
   await page.getByLabel('Number of guests').fill('2');
   await submit.click();
   await expect(page.getByRole('alert')).toContainText('couldn’t confirm');

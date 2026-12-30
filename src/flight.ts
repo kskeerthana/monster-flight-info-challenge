@@ -1,4 +1,6 @@
-import { Clock } from "./clock";
+import { provideNativeDateAdapter } from '@angular/material/core';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatTimepickerModule } from '@angular/material/timepicker';
 import { Airline } from "./airline";
 import { token } from './challenge-token';
 import { Component, Injectable, inject, signal } from '@angular/core';
@@ -20,7 +22,8 @@ export class FlightService {
 }
 
 @Component({
-  imports: [ReactiveFormsModule, Airline, Clock],
+  imports: [ReactiveFormsModule, Airline, MatDatepickerModule, MatTimepickerModule],
+  providers: [provideNativeDateAdapter()],
   templateUrl: './flight.html'
 })
 export class Flight {
@@ -33,8 +36,8 @@ export class Flight {
   form = inject(FormBuilder).nonNullable.group({
     airline: ['', [Validators.required, Validators.pattern(/\S/)]],
     flightNumber: ['', [Validators.required, Validators.pattern(/[a-z0-9]/i)]],
-    arrivalDate: ['', Validators.required],
-    arrivalTime: ['', Validators.required],
+    arrivalDate: [null as Date | null, Validators.required],
+    arrivalTime: [null as Date | null, Validators.required],
     numOfGuests: [1, [Validators.required, Validators.min(1), (c: AbstractControl) =>
       Number.isSafeInteger(c.value) ? null : { integer: true }]],
     comments: ['']
@@ -54,7 +57,15 @@ export class Flight {
     this.error.set('');
     if (this.form.invalid) return this.error.set('Please correct the highlighted fields.');
     if (!this.auth.currentUser) return this.error.set('Please sign in again.');
-    const data = payload(this.form.getRawValue());
+    const { arrivalDate, arrivalTime, ...details } = this.form.getRawValue();
+    if (!arrivalDate || !arrivalTime) return;
+    // Preserve the wall-clock values entered for the destination.
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const data = payload({
+      ...details,
+      arrivalDate: [arrivalDate.getFullYear(), pad(arrivalDate.getMonth() + 1), pad(arrivalDate.getDate())].join('-'),
+      arrivalTime: pad(arrivalTime.getHours()) + ':' + pad(arrivalTime.getMinutes())
+    });
     this.busy.set(true);
     this.service.submit(data).pipe(
       this.untilDestroyed,

@@ -1,3 +1,30 @@
+@use '@angular/material' as mat;
+
+html {
+  @include mat.theme((
+    color: mat.$cyan-palette,
+    typography: system-ui,
+    density: 0
+  ));
+  --mat-sys-primary: #09675e;
+  --mat-sys-on-primary: white;
+  --mat-sys-surface-container: white;
+  --mat-sys-on-surface: #112f49;
+  --mat-sys-secondary-container: #def3ef;
+}
+
+.picker {
+  position: relative;
+  min-width: 0;
+  input { padding-right: 46px }
+  mat-datepicker-toggle, mat-timepicker-toggle {
+    position: absolute;
+    top: 27px;
+    right: 0;
+    color: #09675e;
+  }
+}
+
 * { box-sizing: border-box }
 body {
   color: #112f49;
@@ -31,11 +58,11 @@ aside {
 fieldset { margin: 0; padding: 0; border: none; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; min-width: 0 }
 .wide { grid-column: 1 / -1 }
 label { display: block; font-weight: 600; font-size: 14px; min-width: 0 }
-input, textarea, button { width: 100%; border-radius: 10px; padding: 12px 14px; font: 400 16px/1.4 system-ui; color: inherit }
+input, textarea, app-root :where(button:not(.picker *)) { width: 100%; border-radius: 10px; padding: 12px 14px; font: 400 16px/1.4 system-ui; color: inherit }
 input, textarea { display: block; margin-top: 6px; background: #fafcfe; border: 1px solid #abbecb; min-height: 48px; resize: vertical }
 :focus-visible { outline: 3px solid #2487bc; outline-offset: 2px }
-button { font-weight: 650; cursor: pointer; border: none; background: #09675e; color: white; margin-top: 24px }
-button:hover { background: #084d4a }
+app-root :where(button:not(.picker *)) { font-weight: 650; cursor: pointer; border: none; background: #09675e; color: white; margin-top: 24px }
+app-root :where(button:not(.picker *)):hover { background: #084d4a }
 button:disabled { opacity: .65; cursor: wait }
 .link { background: transparent; color: #08685f; padding: 4px 0; width: auto; font-size: 14px; margin: 0 }
 .link:hover { background: transparent; text-decoration: underline }

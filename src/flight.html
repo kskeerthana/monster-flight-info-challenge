@@ -27,11 +27,22 @@
           <input formControlName="flightNumber" placeholder="DL 245" required>
           @if (fields.flightNumber.touched && fields.flightNumber.invalid) { <em>Enter a flight number.</em> }
         </label>
-        <label>Arrival date
-          <input formControlName="arrivalDate" type="date" required>
-          @if (fields.arrivalDate.touched && fields.arrivalDate.invalid) { <em>Select a date.</em> }
-        </label>
-        <app-clock [control]="fields.arrivalTime" />
+        <div class="picker">
+          <label for="arrival-date">Arrival date</label>
+          <input id="arrival-date" formControlName="arrivalDate" [matDatepicker]="calendar"
+            placeholder="MM/DD/YYYY" autocomplete="off" (click)="calendar.open()" required>
+          <mat-datepicker-toggle [for]="calendar" />
+          <mat-datepicker #calendar />
+          @if (fields.arrivalDate.touched && fields.arrivalDate.invalid) { <em>Enter a valid date.</em> }
+        </div>
+        <div class="picker">
+          <label for="arrival-time">Arrival time</label>
+          <input id="arrival-time" formControlName="arrivalTime" [matTimepicker]="times"
+            placeholder="10:30 AM" autocomplete="off" required>
+          <mat-timepicker-toggle [for]="times" />
+          <mat-timepicker #times interval="15m" />
+          @if (fields.arrivalTime.touched && fields.arrivalTime.invalid) { <em>Enter a valid time.</em> }
+        </div>
         <label>Number of guests
           <input formControlName="numOfGuests" type="number" min="1" step="1" required>
           @if (fields.numOfGuests.touched && fields.numOfGuests.invalid) { <em>Enter a positive whole number.</em> }
