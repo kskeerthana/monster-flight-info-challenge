@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { endpoint, headers } from '../src/payload';
+import { endpoint, headers } from '../src/app/core/api.config';
 
 test('protects form, handles failure and confirms retry', async ({page}) => {
   const email = process.env['TEST_EMAIL'];

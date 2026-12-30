@@ -1,10 +1,9 @@
-import { Login } from './login';
+import { Login } from './app/features/login/login';
 import { Component, inject } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter, Router, RouterOutlet } from '@angular/router';
-import { onAuthStateChanged } from 'firebase/auth';
-import { AUTH, initializeAuth, requireGuest, requireUser } from './auth';
+import { AUTH, AuthService, initializeAuth, requireGuest, requireUser } from './app/core/auth';
 
 const launch = document.getElementById('launch')!;
 launch.classList.add('restoring');
@@ -28,8 +27,8 @@ class App {
 
   constructor() {
     const router = inject(Router);
-    onAuthStateChanged(inject(AUTH), user => {
-      if (!user && router.url.startsWith('/flight')) {
+    inject(AuthService).onSignedOut(() => {
+      if (router.url.startsWith('/flight')) {
         void router.navigateByUrl('/login', { replaceUrl: true });
       }
     });
@@ -42,7 +41,7 @@ initializeAuth().then(auth => bootstrapApplication(App, {
     provideHttpClient(),
     provideRouter([
       { path: 'login', canActivate: [requireGuest], component: Login },
-      { path: 'flight', canActivate: [requireUser], loadComponent: () => import('./flight').then(m => m.Flight) },
+      { path: 'flight', canActivate: [requireUser], loadComponent: () => import('./app/features/flight/flight').then(m => m.Flight) },
       { path: '**', redirectTo: 'flight' }
     ])
   ]

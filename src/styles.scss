@@ -1,43 +1,4 @@
-@use '@angular/material' as mat;
-
-html {
-  @include mat.theme((
-    color: mat.$cyan-palette,
-    typography: system-ui,
-    density: 0
-  ));
-  --mat-sys-primary: #09675e;
-  --mat-sys-on-primary: white;
-  --mat-sys-surface-container: white;
-  --mat-sys-on-surface: #112f49;
-  --mat-sys-secondary-container: #def3ef;
-}
-
-html {
-  color-scheme: light;
-  --field: #fafcfe;
-  --line: #abbecb;
-  --accent: #08685f;
-  --muted: #52677a;
-  --error: #a52830;
-}
-html.dark {
-  color-scheme: dark;
-  --mat-sys-primary: #72dfcc;
-  --mat-sys-on-primary: #07362f;
-  --mat-sys-surface-container: #162e40;
-  --mat-sys-surface: #162e40;
-  --mat-sys-surface-container-high: #203b4e;
-  --mat-sys-on-surface: #edf6fc;
-  --mat-sys-on-surface-variant: #c0d4df;
-  --mat-sys-secondary-container: #184a49;
-  --mat-sys-on-secondary-container: #b9f6e9;
-  --field: #102636;
-  --line: #547182;
-  --accent: #80e4d3;
-  --muted: #b5ccda;
-  --error: #ffacac;
-}
+@use 'styles/theme';
 
 .picker {
   position: relative;

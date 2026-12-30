@@ -1,26 +1,16 @@
-import { Theme } from './theme';
+import { Theme } from '../../shared/theme';
 import { provideNativeDateAdapter } from '@angular/material/core';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatTimepickerModule } from '@angular/material/timepicker';
 import { Airline } from "./airline";
-import { token } from './challenge-token';
-import { Component, Injectable, inject, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { Component, inject, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { signOut } from 'firebase/auth';
-import { finalize, timeout } from 'rxjs';
-import { AUTH } from './auth';
-import { endpoint, headers, payload, FlightInfoPayload } from './payload';
-
-@Injectable({ providedIn: 'root' })
-export class FlightService {
-  private http = inject(HttpClient);
-
-  submit(data: FlightInfoPayload) {
-    return this.http.post(endpoint, data, { headers: { ...headers, token }, responseType: 'text' }).pipe(timeout(20000));
-  }
-}
+import { finalize } from 'rxjs';
+import { AuthService } from '../../core/auth';
+import type { FlightInfoPayload } from '../../models/flight-info';
+import { FlightService } from '../../services/flight.service';
+import { localArrival, payload } from '../../utils/flight-payload';
 
 @Component({
   imports: [Theme, ReactiveFormsModule, Airline, MatDatepickerModule, MatTimepickerModule],
@@ -28,7 +18,7 @@ export class FlightService {
   templateUrl: './flight.html'
 })
 export class Flight {
-  private auth = inject(AUTH);
+  private auth = inject(AuthService);
   private service = inject(FlightService);
   private untilDestroyed = takeUntilDestroyed<string>();
   busy = signal(false);
@@ -55,7 +45,7 @@ export class Flight {
 
   async logout() {
     try {
-      await signOut(this.auth);
+      await this.auth.logout();
     } catch {
       this.error.set('Sign out failed. Please try again.');
     }
@@ -66,16 +56,10 @@ export class Flight {
     this.form.markAllAsTouched();
     this.error.set('');
     if (this.form.invalid) return this.error.set('Please correct the highlighted fields.');
-    if (!this.auth.currentUser) return this.error.set('Please sign in again.');
+    if (!this.auth.signedIn) return this.error.set('Please sign in again.');
     const { arrivalDate, arrivalTime, ...details } = this.form.getRawValue();
     if (!arrivalDate || !arrivalTime) return;
-    // Preserve the wall-clock values entered for the destination.
-    const pad = (n: number) => String(n).padStart(2, '0');
-    const data = payload({
-      ...details,
-      arrivalDate: [arrivalDate.getFullYear(), pad(arrivalDate.getMonth() + 1), pad(arrivalDate.getDate())].join('-'),
-      arrivalTime: pad(arrivalTime.getHours()) + ':' + pad(arrivalTime.getMinutes())
-    });
+    const data = payload({ ...details, ...localArrival(arrivalDate, arrivalTime) });
     this.busy.set(true);
     this.service.submit(data).pipe(
       this.untilDestroyed,

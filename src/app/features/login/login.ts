@@ -1,9 +1,8 @@
-import { Theme } from './theme';
+import { Theme } from '../../shared/theme';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { sendPasswordResetEmail, signInWithEmailAndPassword } from 'firebase/auth';
-import { AUTH } from './auth';
+import { AuthService } from '../../core/auth';
 
 @Component({
   imports: [ReactiveFormsModule, Theme],
@@ -74,7 +73,7 @@ import { AUTH } from './auth';
     </main>`
 })
 export class Login {
-  private auth = inject(AUTH);
+  private auth = inject(AuthService);
   private router = inject(Router);
   form = inject(FormBuilder).nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
@@ -102,7 +101,7 @@ export class Login {
     this.busy.set(true);
     this.error.set('');
     try {
-      await sendPasswordResetEmail(this.auth, email.value);
+      await this.auth.resetPassword(email.value);
       this.sent.set(true);
     } catch (err) {
       if (err instanceof Error && 'code' in err && err.code === 'auth/user-not-found') {
@@ -124,7 +123,7 @@ export class Login {
     this.busy.set(true);
     this.error.set('');
     try {
-      await signInWithEmailAndPassword(this.auth, email, password);
+      await this.auth.login(email, password);
       await this.router.navigateByUrl('/flight', { replaceUrl: true });
     } catch {
       this.error.set('Sign-in failed. Check your credentials and connection, then try again.');
