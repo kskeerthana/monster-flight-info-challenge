@@ -1,0 +1,55 @@
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  color: #112f49;
+  background: linear-gradient(150deg,#dfedf4,#f5f9fc 65%,#d7eae9) fixed;
+  font: 16px/1.5 system-ui, sans-serif;
+}
+app-root { display: grid; min-height: 100dvh; align-content: center; padding: 24px }
+main, header { width: min(100%, 680px); margin: auto }
+main { background: white; border-radius: 24px; box-shadow: 0 22px 70px #173b5617; overflow: hidden }
+header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px }
+strong { font-size: 24px; letter-spacing: -1px }
+small { color: #087165; font-weight: 750; letter-spacing: 2px }
+h1, h2 { font-size: 36px; line-height: 1.1; letter-spacing: -1.3px; margin: 10px 0 }
+p { margin: 0 0 20px; color: #52677a }
+.flight, .login form, aside { padding: clamp(24px, 5vw, 48px) }
+.login {
+  width: min(100%, 890px);
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  label { margin-top: 20px }
+  .link { margin-top: 8px }
+}
+aside {
+  background: linear-gradient(150deg,#102c48,#176580);
+  color: white;
+  position: relative;
+  padding-bottom: 208px;
+  h1 { margin-top: 48px; font-size: 52px }
+  p { color: #e0f1ff }
+  svg { position: absolute; bottom: 0; left: 0; width: 100% }
+}
+fieldset { margin: 0; padding: 0; border: none; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; min-width: 0 }
+.wide { grid-column: 1 / -1 }
+label { display: block; font-weight: 600; font-size: 14px; min-width: 0 }
+input, textarea, button { width: 100%; border-radius: 10px; padding: 12px 14px; font: 400 16px/1.4 system-ui; color: inherit }
+input, textarea { display: block; margin-top: 6px; background: #fafcfe; border: 1px solid #abbecb; min-height: 48px; resize: vertical }
+:focus-visible { outline: 3px solid #2487bc; outline-offset: 2px }
+button { font-weight: 650; cursor: pointer; border: none; background: #09675e; color: white; margin-top: 24px }
+button:hover { background: #084d4a }
+button:disabled { opacity: .65; cursor: wait }
+.link { background: transparent; color: #08685f; padding: 4px 0; width: auto; font-size: 14px; margin: 0 }
+.link:hover { background: transparent; text-decoration: underline }
+em, [role=alert] { color: #a52830; font-style: normal; display: block; margin: 8px 0 0 }
+input.ng-touched.ng-invalid { border-color: #a52830 }
+article { background: #eff8fa; padding: 20px; border-top: 2px dashed #85b9bb; overflow-wrap: anywhere }
+article h2 { font-size: 26px }
+article p { margin: 6px 0 }
+@media (max-width: 700px) {
+  app-root { padding: 14px; grid-template-columns: minmax(0,1fr) }
+  fieldset, .login { grid-template-columns: 1fr }
+  aside { padding: 22px; overflow: hidden }
+  aside svg { width: 145px; right: 0; left: auto }
+  aside h1, aside p { display: none }
+}

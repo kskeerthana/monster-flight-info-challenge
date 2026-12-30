@@ -1,0 +1,14 @@
+{
+  "version":1,
+  "projects":{"arrivio":{
+    "projectType":"application","root":"","sourceRoot":"src",
+    "architect":{
+      "build":{"builder":"@angular/build:application","options":{
+        "browser":"src/main.ts","index":"src/index.html","tsConfig":"tsconfig.json",
+        "outputPath":"dist/arrivio","styles":["src/styles.scss"],
+        "assets":[{"glob":"**/*","input":"public"}]
+      }},
+      "serve":{"builder":"@angular/build:dev-server","options":{"buildTarget":"arrivio:build"}}
+    }
+  }}
+}

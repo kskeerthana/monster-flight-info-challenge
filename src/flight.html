@@ -1,0 +1,53 @@
+<header>
+  <strong>✈ Arrivio</strong>
+  <button class="link" [disabled]="busy()" (click)="logout()">Sign out</button>
+</header>
+<main class="flight">
+  @if (receipt(); as trip) {
+    <section role="status">
+      <small>✓ SUBMISSION COMPLETE</small>
+      <h1>Flight details received</h1>
+      <p>You're all set. No further action is needed.</p>
+      <article>
+        <h2>{{trip.airline}} · {{trip.flightNumber}}</h2>
+        <p>Arrival on {{trip.arrivalDate}} at {{trip.arrivalTime}}</p>
+        <p>Guests · {{trip.numOfGuests}}</p>
+      </article>
+      <button (click)="receipt.set(null); error.set('')">Submit another flight</button>
+    </section>
+  } @else {
+    <small>ARRIVAL INFORMATION</small>
+    <h1>Flight details</h1>
+    <p>Enter the date and local time at your destination.</p>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <fieldset [disabled]="busy()">
+        @let fields = form.controls;
+        <label>Airline
+          <input formControlName="airline" placeholder="Delta Air Lines" required>
+          @if (fields.airline.touched && fields.airline.invalid) { <em>Enter an airline.</em> }
+        </label>
+        <label>Flight number
+          <input formControlName="flightNumber" placeholder="DL 245" required>
+          @if (fields.flightNumber.touched && fields.flightNumber.invalid) { <em>Enter a flight number.</em> }
+        </label>
+        <label>Arrival date
+          <input formControlName="arrivalDate" type="date" required>
+          @if (fields.arrivalDate.touched && fields.arrivalDate.invalid) { <em>Select a date.</em> }
+        </label>
+        <label>Arrival time
+          <input formControlName="arrivalTime" type="time" required>
+          @if (fields.arrivalTime.touched && fields.arrivalTime.invalid) { <em>Select a time.</em> }
+        </label>
+        <label>Number of guests
+          <input formControlName="numOfGuests" type="number" min="1" step="1" required>
+          @if (fields.numOfGuests.touched && fields.numOfGuests.invalid) { <em>Enter a positive whole number.</em> }
+        </label>
+        <label class="wide">Comments (optional)
+          <textarea rows="3" formControlName="comments" placeholder="Anything else we should know?"></textarea>
+        </label>
+      </fieldset>
+      <button [disabled]="busy()">{{busy() ? 'Submitting…' : 'Submit flight details →'}}</button>
+    </form>
+  }
+  @if (error()) { <p role="alert">{{error()}}</p> }
+</main>
