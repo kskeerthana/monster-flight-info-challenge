@@ -11,6 +11,36 @@
       background: linear-gradient(150deg,#dfedf4,#f5f9fc 65%,#d7eae9) fixed;
     }
     html.dark body { background: linear-gradient(150deg,#081623,#102b38 65%,#0c3032) fixed }
+    #launch {
+      position: fixed; inset: 0; z-index: 1000; display: grid; place-content: center;
+      justify-items: center; background: inherit; color: #112f49;
+      font: 700 38px/1.25 system-ui, sans-serif; letter-spacing: -1.6px;
+      --sky: #d4ebee; --plane: #09675e; --trail: #abcbd1;
+    }
+    .dark #launch {
+      color: #edf6fc; --sky: #174452; --plane: #80e4d3; --trail: #345969;
+    }
+    #launch svg { color: var(--plane); margin-bottom: 8px }
+    #launch .track {
+      width: min(180px, 60vw); height: 3px; border-radius: 3px; margin-top: 22px;
+      background: var(--trail); overflow: hidden;
+    }
+    #launch .track::before {
+      content: ''; display: block; height: 100%; width: 40%; margin: auto;
+      border-radius: inherit; background: var(--plane);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      #launch.restoring .plane { animation: glide 1.8s ease-in-out infinite alternate }
+      #launch.restoring .track::before { animation: travel 1.45s ease-in-out infinite }
+    }
+    @keyframes glide {
+      from { transform: translate(-3px, 2px) }
+      to { transform: translate(4px, -4px) }
+    }
+    @keyframes travel {
+      from { transform: translateX(-180%) }
+      to { transform: translateX(180%) }
+    }
   </style>
   <script>
     let theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
@@ -27,6 +57,20 @@
   </script>
 </head>
 <body>
+  <div id="launch" role="status" aria-label="Loading Arrivio">
+    <svg width="104" height="86" viewBox="0 0 104 86" aria-hidden="true">
+      <circle cx="52" cy="43" r="40" fill="var(--sky)"/>
+      <circle cx="70" cy="25" r="11" fill="#ffcd87"/>
+      <path d="M2 67Q20 76 38 55" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 5"/>
+      <g class="plane">
+        <path transform="translate(34 55) rotate(-32) scale(.65)" fill="currentColor"
+          d="M0 0L-8 -16H-2L8 -4H30L13 -39H21L48 -4H64Q82 0 64 4H48L21 39H13L30 4H8L-2 16H-8Z"/>
+      </g>
+    </svg>
+    Arrivio
+    <div class="track" role="progressbar" aria-label="Loading"></div>
+  </div>
+  <noscript><style>#launch { display:none }</style></noscript>
   <app-root></app-root>
   <noscript>Enable JavaScript to sign in to Arrivio.</noscript>
 </body>

@@ -82,7 +82,13 @@ test('keeps the login background while restoring the session', async ({page}) =>
   await page.reload({waitUntil:'domcontentloaded'});
   await expect(page.locator('body')).toHaveCSS('background-image', background);
   await expect(page.locator('app-root')).toBeEmpty();
+  await expect(page.locator('#launch')).toHaveText('Arrivio');
+  await expect(page.getByRole('progressbar')).toBeVisible();
+  await expect(page.locator('#launch .plane')).toHaveCSS('animation-name', 'glide');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(page.locator('#launch .plane')).toHaveCSS('animation-name', 'none');
   resume();
+  await expect(page.locator('#launch')).toHaveCount(0);
   await expect(page.getByRole('heading', {name:'Sign in'})).toBeVisible();
 });
 
