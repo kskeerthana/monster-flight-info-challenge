@@ -2,8 +2,9 @@ import { Theme } from '../../shared/theme';
 import { provideNativeDateAdapter } from '@angular/material/core';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatTimepickerModule } from '@angular/material/timepicker';
-import { Airline } from "./airline";
-import { Component, inject, signal } from '@angular/core';
+import { Suggestions } from '../../shared/suggestions';
+import { airlines, airlineCode } from './carriers';
+import { Component, computed, inject, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
@@ -13,7 +14,7 @@ import { FlightService } from '../../services/flight.service';
 import { localArrival, payload } from '../../utils/flight-payload';
 
 @Component({
-  imports: [Theme, ReactiveFormsModule, Airline, MatDatepickerModule, MatTimepickerModule],
+  imports: [Theme, ReactiveFormsModule, Suggestions, MatDatepickerModule, MatTimepickerModule],
   providers: [provideNativeDateAdapter()],
   templateUrl: './flight.html'
 })
@@ -24,15 +25,43 @@ export class Flight {
   busy = signal(false);
   error = signal('');
   receipt = signal<FlightInfoPayload | null>(null);
+  readonly airlines = airlines;
+  readonly code = signal('');
+  private readonly catalog = signal<Record<string, number[]>>({});
+  readonly numbers = computed(() => {
+    const code = this.code();
+    return (this.catalog()[code] ?? []).map(n => code + n);
+  });
+
   form = inject(FormBuilder).nonNullable.group({
     airline: ['', [Validators.required, Validators.pattern(/\S/)]],
-    flightNumber: ['', [Validators.required, Validators.pattern(/[a-z0-9]/i)]],
+    flightNumber: ['', [Validators.required, Validators.pattern(/\d/),
+      (c: AbstractControl) => this.code() && c.value.trim().toUpperCase() === this.code() ? { incomplete: true } : null]],
     arrivalDate: [null as Date | null, Validators.required],
     arrivalTime: [null as Date | null, Validators.required],
     numOfGuests: [1, [Validators.required, Validators.min(1), (c: AbstractControl) =>
       Number.isSafeInteger(c.value) ? null : { integer: true }]],
     comments: ['']
   });
+
+  constructor() {
+    const { airline, flightNumber } = this.form.controls;
+    airline.valueChanges.pipe(takeUntilDestroyed()).subscribe(name => {
+      const next = airlineCode(name);
+      const previous = this.code();
+      if (previous === next) return;
+      this.code.set(next);
+      const value = flightNumber.value.trim();
+      const suffix = previous && value.toUpperCase().startsWith(previous)
+        ? value.slice(previous.length).trim() : value;
+      // Keep manual codeshares intact. Only replace the selected carrier's prefix.
+      flightNumber.setValue(/^\d*$/.test(suffix) ? next + suffix : value);
+    });
+    this.service.flightNumbers().pipe(takeUntilDestroyed()).subscribe({
+      next: data => this.catalog.set(data),
+      error: () => this.catalog.set({})
+    });
+  }
 
   adjustGuests(delta: number) {
     const guests = this.form.controls.numOfGuests;

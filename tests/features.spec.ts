@@ -42,7 +42,7 @@ test('requests a reset link without requiring a password', async ({page}) => {
   await expect(page.getByLabel('Email address')).toHaveValue(email);
 });
 
-test('filters and browses airlines without changing the flight number', async ({page}) => {
+test('updates flight prefixes and preserves leading zeros', async ({page}) => {
   await page.getByLabel('Email address').fill(email);
   await page.getByLabel('Password', {exact:true}).fill('test-password');
   await page.getByRole('button', {name:/Sign in/}).click();
@@ -54,9 +54,11 @@ test('filters and browses airlines without changing the flight number', async ({
   await field.press('ArrowDown');
   await field.press('Enter');
   await expect(field).toHaveValue('Delta Air Lines');
+  await expect(number).toHaveValue('DL0012');
   await page.getByRole('button', {name:'Browse all airlines'}).click();
   await page.getByRole('option', {name:'United Airlines'}).click();
   await expect(field).toHaveValue('United Airlines');
+  await expect(number).toHaveValue('UA0012');
   for (const [query, name] of [
     ['bree', 'Breeze Airways'], ['avelo', 'Avelo Airlines'], ['skyw', 'SkyWest Airlines'],
     ['united ex', 'United Express'], ['lanai', 'Lānaʻi Air'], ['cape', 'Cape Air']
@@ -159,4 +161,25 @@ test('toggles password visibility and remembers dark mode', async ({page}) => {
   await expect(password).toHaveValue('test-only');
   await page.getByLabel('Use light mode').click();
   await expect(page.locator('html')).toHaveCSS('color-scheme','light');
+});
+
+test('offers recorded flight numbers and accepts a manual override', async ({page}) => {
+  await page.getByLabel('Email address').fill(email);
+  await page.getByLabel('Password', {exact:true}).fill('test-password');
+  await page.getByRole('button', {name:/Sign in/}).click();
+  const airline = page.getByRole('combobox', {name:'Airline'});
+  const number = page.getByRole('combobox', {name:'Flight number'});
+  await airline.fill('Delta');
+  await page.getByRole('option', {name:'Delta Air Lines'}).click();
+  await expect(number).toHaveValue('DL');
+  await page.getByRole('button', {name:'Browse flights'}).click();
+  await page.getByRole('option', {name:'DL10', exact:true}).click();
+  await expect(number).toHaveValue('DL10');
+  await number.fill('dl 104');
+  await page.getByRole('option', {name:'DL1045', exact:true}).click();
+  await airline.fill('JetBlue');
+  await expect(number).toHaveValue('B61045');
+  await number.fill('B69999');
+  await number.press('Tab');
+  await expect(number).toHaveValue('B69999');
 });

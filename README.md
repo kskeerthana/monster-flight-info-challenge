@@ -11,3 +11,5 @@ Use Node.js 22.22 or later in the 22.x series.
 3. Run `npm install`, then `npm start`. Open [localhost:4200](http://localhost:4200).
 
 Local submissions go to the live API. Run `npm test` for unit tests.
+
+Flight suggestions use a snapshot of [Virtual Radar Server route data](https://github.com/vradarserver/standing-data). Coverage varies by airline. Use the number on your ticket if it differs.

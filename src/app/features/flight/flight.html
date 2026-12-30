@@ -23,11 +23,13 @@
     <form [formGroup]="form" (ngSubmit)="submit()">
       <fieldset [disabled]="busy()">
         @let fields = form.controls;
-        <app-airline [control]="fields.airline" />
-        <label>Flight number
-          <input formControlName="flightNumber" placeholder="DL 245" required>
-          @if (fields.flightNumber.touched && fields.flightNumber.invalid) { <em>Enter a flight number.</em> }
-        </label>
+        <app-suggestions fieldId="carrier-field" [control]="fields.airline" [options]="airlines"
+          label="Airline" placeholder="Type or select an airline" browse="Browse all airlines"
+          empty="You can use the name you typed." error="Enter an airline." />
+        <app-suggestions fieldId="number-field" [control]="fields.flightNumber" [options]="numbers()"
+          label="Flight number" placeholder="Type or select a flight" browse="Browse flights"
+          [empty]="code() ? 'No match. Type the number on your ticket.' : 'Select an airline or type your flight number.'"
+          error="Enter the full flight number." />
         <div class="picker">
           <label for="arrival-date">Arrival date</label>
           <input id="arrival-date" formControlName="arrivalDate" [matDatepicker]="calendar"
