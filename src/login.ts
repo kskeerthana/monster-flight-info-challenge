@@ -7,6 +7,18 @@ import { AUTH } from './auth';
 
 @Component({
   imports: [ReactiveFormsModule, Theme],
+  styles: `
+    .password-field { position: relative; margin-top: 6px }
+    .password-field input { margin: 0; padding-right: 50px }
+    .password-field input::-ms-reveal { display: none }
+    .password-field .eye {
+      position: absolute; top: 50%; right: 2px; transform: translateY(-50%);
+      display: grid; place-items: center; width: 44px; height: 44px;
+      padding: 0; margin: 0; background: transparent; color: var(--muted);
+    }
+    .password-field .eye:hover { color: var(--accent); background: var(--mat-sys-secondary-container) }
+    .forgot { text-align: right }
+  `,
   template: `
     <main class="login">
       <aside>
@@ -35,11 +47,24 @@ import { AUTH } from './auth';
           }
           <button type="button" class="link back" [disabled]="busy()" (click)="switchMode(false)">Back to sign in</button>
         } @else {
-          <label>Password
+          <label for="password">Password</label>
+          <div class="password-field">
             <input [readOnly]="busy()" [type]="visible() ? 'text' : 'password'" id="password" autocomplete="current-password" formControlName="password" required>
-          </label>
-          <div class="row">
-            <button type="button" class="link" [disabled]="busy()" aria-controls="password" (click)="visible.set(!visible())">{{visible() ? 'Hide' : 'Show'}} password</button>
+            <button type="button" class="eye" [disabled]="busy()" aria-controls="password"
+              [attr.aria-label]="visible() ? 'Hide password' : 'Show password'"
+              (mousedown)="$event.preventDefault()" (click)="visible.set(!visible())">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                @if (visible()) {
+                  <path d="M3 3l18 18M9.5 5.3A11 11 0 0 1 12 5c6 0 10 7 10 7a20 20 0 0 1-3 3.8M6.3 6.3A19 19 0 0 0 2 12s4 7 10 7a10 10 0 0 0 5.7-1.7M10 10a3 3 0 0 0 4 4"/>
+                } @else {
+                  <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                }
+              </svg>
+            </button>
+          </div>
+          <div class="forgot">
             <button type="button" class="link" [disabled]="busy()" (click)="switchMode(true)">Forgot password?</button>
           </div>
           <button [disabled]="busy()" [attr.aria-busy]="busy()" aria-live="polite">{{busy() ? 'Signing in…' : 'Sign in →'}}</button>
