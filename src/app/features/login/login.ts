@@ -39,53 +39,57 @@ type Mode = 'password' | 'reset' | 'link' | 'confirm';
       <form [formGroup]="form" (ngSubmit)="submit()">
         <div class="row"><small>PASSENGER PORTAL</small><app-theme /></div>
         <h2>{{mode() === 'reset' ? 'Reset password' : 'Sign in'}}</h2>
-        @if (mode() === 'reset') { <p>Enter your account email to request a reset link.</p> }
-        @if (mode() === 'confirm') { <p>Confirm the email address that received this sign-in link.</p> }
-        <label>Email address<input type="email" [readOnly]="busy() || sent()" autocomplete="email" formControlName="email" required></label>
-        @if (mode() === 'confirm' || mode() === 'link') {
-          @if (sent()) {
-            <p role="status">Check your inbox and spam folder. Open the link and confirm your email to sign in.</p>
-            <button type="button" class="link" (click)="switchMode('link')">Try another email</button>
-          } @else {
-            <button [disabled]="busy()" [attr.aria-busy]="busy()">
-              {{mode() === 'confirm' ? (busy() ? 'Signing in…' : 'Confirm email') : (busy() ? 'Sending…' : 'Send sign-in link')}}
-            </button>
-          }
-          <button type="button" class="link back" [disabled]="busy()" (click)="switchMode('password')">Back to sign in</button>
-        } @else if (mode() === 'reset') {
-          @if (sent()) {
-            <p role="status">If this email has an account, check your inbox and spam folder for a reset link.</p>
-            <button type="button" class="link" (click)="switchMode('reset')">Try another email</button>
-          } @else {
-            <button [disabled]="busy()" [attr.aria-busy]="busy()" aria-live="polite">{{busy() ? 'Sending…' : 'Send reset link'}}</button>
-          }
-          <button type="button" class="link back" [disabled]="busy()" (click)="switchMode('password')">Back to sign in</button>
+        @if (automatic()) {
+          <p role="status">Signing you in…</p>
         } @else {
-          <label for="password">Password</label>
-          <div class="password-field">
-            <input [readOnly]="busy()" [type]="visible() ? 'text' : 'password'" id="password" autocomplete="current-password" formControlName="password" required>
-            <button type="button" class="eye" [disabled]="busy()" aria-controls="password"
-              [attr.aria-label]="visible() ? 'Hide password' : 'Show password'"
-              (mousedown)="$event.preventDefault()" (click)="visible.set(!visible())">
-              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                   stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                @if (visible()) {
-                  <path d="M3 3l18 18M9.5 5.3A11 11 0 0 1 12 5c6 0 10 7 10 7a20 20 0 0 1-3 3.8M6.3 6.3A19 19 0 0 0 2 12s4 7 10 7a10 10 0 0 0 5.7-1.7M10 10a3 3 0 0 0 4 4"/>
-                } @else {
-                  <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/>
-                  <circle cx="12" cy="12" r="3"/>
-                }
-              </svg>
+          @if (mode() === 'reset') { <p>Enter your account email to request a reset link.</p> }
+          @if (mode() === 'confirm') { <p>Confirm the email address that received this sign-in link.</p> }
+          <label>Email address<input type="email" [readOnly]="busy() || sent()" autocomplete="email" formControlName="email" required></label>
+          @if (mode() === 'confirm' || mode() === 'link') {
+            @if (sent()) {
+              <p role="status">Check your inbox and spam folder. Open the link in this browser to sign in automatically.</p>
+              <button type="button" class="link" (click)="switchMode('link')">Try another email</button>
+            } @else {
+              <button [disabled]="busy()" [attr.aria-busy]="busy()">
+                {{mode() === 'confirm' ? (busy() ? 'Signing in…' : 'Confirm email') : (busy() ? 'Sending…' : 'Send sign-in link')}}
+              </button>
+            }
+            <button type="button" class="link back" [disabled]="busy()" (click)="switchMode('password')">Back to sign in</button>
+          } @else if (mode() === 'reset') {
+            @if (sent()) {
+              <p role="status">If this email has an account, check your inbox and spam folder for a reset link.</p>
+              <button type="button" class="link" (click)="switchMode('reset')">Try another email</button>
+            } @else {
+              <button [disabled]="busy()" [attr.aria-busy]="busy()" aria-live="polite">{{busy() ? 'Sending…' : 'Send reset link'}}</button>
+            }
+            <button type="button" class="link back" [disabled]="busy()" (click)="switchMode('password')">Back to sign in</button>
+          } @else {
+            <label for="password">Password</label>
+            <div class="password-field">
+              <input [readOnly]="busy()" [type]="visible() ? 'text' : 'password'" id="password" autocomplete="current-password" formControlName="password" required>
+              <button type="button" class="eye" [disabled]="busy()" aria-controls="password"
+                [attr.aria-label]="visible() ? 'Hide password' : 'Show password'"
+                (mousedown)="$event.preventDefault()" (click)="visible.set(!visible())">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  @if (visible()) {
+                    <path d="M3 3l18 18M9.5 5.3A11 11 0 0 1 12 5c6 0 10 7 10 7a20 20 0 0 1-3 3.8M6.3 6.3A19 19 0 0 0 2 12s4 7 10 7a10 10 0 0 0 5.7-1.7M10 10a3 3 0 0 0 4 4"/>
+                  } @else {
+                    <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  }
+                </svg>
+              </button>
+            </div>
+            <div class="forgot">
+              <button type="button" class="link" [disabled]="busy()" (click)="switchMode('reset')">Forgot password?</button>
+            </div>
+            <button [disabled]="busy()" [attr.aria-busy]="busy() && !googleBusy()" aria-live="polite">{{busy() && !googleBusy() ? 'Signing in…' : 'Sign in →'}}</button>
+            <button type="button" class="alternative" [disabled]="busy()" [attr.aria-busy]="googleBusy()" (click)="login(true)">
+              {{googleBusy() ? 'Opening Google…' : 'Continue with Google'}}
             </button>
-          </div>
-          <div class="forgot">
-            <button type="button" class="link" [disabled]="busy()" (click)="switchMode('reset')">Forgot password?</button>
-          </div>
-          <button [disabled]="busy()" [attr.aria-busy]="busy() && !googleBusy()" aria-live="polite">{{busy() && !googleBusy() ? 'Signing in…' : 'Sign in →'}}</button>
-          <button type="button" class="alternative" [disabled]="busy()" [attr.aria-busy]="googleBusy()" (click)="login(true)">
-            {{googleBusy() ? 'Opening Google…' : 'Continue with Google'}}
-          </button>
-          <button type="button" class="alternative" [disabled]="busy()" (click)="switchMode('link')">Email me a sign-in link</button>
+            <button type="button" class="alternative" [disabled]="busy()" (click)="switchMode('link')">Email me a sign-in link</button>
+          }
         }
         @if (error()) { <p role="alert">{{error()}}</p> }
       </form>
@@ -105,6 +109,26 @@ export class Login {
   mode = signal<Mode>(this.auth.hasLoginLink ? 'confirm' : 'password');
   googleBusy = signal(false);
   sent = signal(false);
+
+  automatic = signal(false);
+
+  constructor() {
+    const email = this.auth.takePendingEmail();
+    if (email) void this.resumeLogin(email);
+  }
+
+  private async resumeLogin(email: string) {
+    this.automatic.set(true);
+    this.busy.set(true);
+    try {
+      await this.auth.completeLoginLink(email);
+      await this.router.navigateByUrl('/flight', { replaceUrl: true });
+    } catch {
+      this.error.set('Automatic sign-in failed. Confirm your email or request a new link.');
+      this.automatic.set(false);
+      this.busy.set(false);
+    }
+  }
 
   switchMode(mode: Mode) {
     if (this.mode() === 'confirm') void this.router.navigateByUrl('/login', { replaceUrl: true });

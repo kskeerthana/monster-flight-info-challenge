@@ -184,7 +184,7 @@ test('offers recorded flight numbers and accepts a manual override', async ({pag
   await expect(number).toHaveValue('B69999');
 });
 
-test('offers Google and completes an email link with a confirmed address', async ({page}) => {
+test('offers Google and completes an email link automatically in the same browser', async ({page}) => {
   await expect(page.getByRole('button', {name:'Continue with Google'})).toBeEnabled();
   await page.getByText('Email me a sign-in link').click();
   await page.getByLabel('Email address').fill(email);
@@ -197,10 +197,33 @@ test('offers Google and completes an email link with a confirmed address', async
   await page.route('**/accounts:signInWithEmailLink*', route => route.fulfill({
     json: {localId:'guest', email, idToken:'fake-token', refreshToken:'fake-refresh', expiresIn:'3600'}
   }));
+  const incoming = page.waitForRequest('**/accounts:signInWithEmailLink*');
+  await page.goto('/login?apiKey=test-key&mode=signIn&oobCode=test-code');
+  expect((await incoming).postDataJSON()).toMatchObject({email, oobCode:'test-code'});
+  await expect(page).toHaveURL(/\/flight$/);
+  expect(await page.evaluate(() => localStorage.getItem('arrivio.pendingEmail'))).toBeNull();
+});
+
+test('confirms an email link manually without browser storage', async ({page}) => {
+  await page.route('**/accounts:signInWithEmailLink*', route => route.fulfill({
+    json: {localId:'guest', email, idToken:'fake-token', refreshToken:'fake-refresh', expiresIn:'3600'}
+  }));
   await page.goto('/login?apiKey=test-key&mode=signIn&oobCode=test-code');
   await page.getByLabel('Email address').fill(email);
   const incoming = page.waitForRequest('**/accounts:signInWithEmailLink*');
   await page.getByText('Confirm email').click();
   expect((await incoming).postDataJSON()).toMatchObject({email, oobCode:'test-code'});
   await expect(page).toHaveURL(/\/flight$/);
+});
+
+test('discards a mismatched address and allows manual confirmation', async ({page}) => {
+  await page.evaluate(() => localStorage.setItem('arrivio.pendingEmail', 'other@example.com'));
+  await page.route('**/accounts:signInWithEmailLink*', route => route.fulfill({
+    status:400, json:{error:{message:'INVALID_EMAIL'}}
+  }));
+  await page.goto('/login?apiKey=test-key&mode=signIn&oobCode=test-code');
+  await expect(page.getByRole('alert')).toContainText('Automatic sign-in failed');
+  await expect(page.getByLabel('Email address')).toHaveValue('');
+  await expect(page.getByText('Confirm email')).toBeEnabled();
+  expect(await page.evaluate(() => localStorage.getItem('arrivio.pendingEmail'))).toBeNull();
 });

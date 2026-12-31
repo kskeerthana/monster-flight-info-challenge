@@ -34,11 +34,29 @@ export class AuthService {
     return signInWithPopup(this.auth, new GoogleAuthProvider());
   }
 
-  sendLoginLink(email: string) {
-    return sendSignInLinkToEmail(this.auth, email, {
+  private readonly linkEmailKey = 'arrivio.pendingEmail';
+
+  async sendLoginLink(email: string) {
+    await sendSignInLinkToEmail(this.auth, email, {
       url: new URL('/login', location.origin).href,
       handleCodeInApp: true
     });
+    try {
+      localStorage.setItem(this.linkEmailKey, email);
+    } catch {
+      // The link still works with manual email confirmation.
+    }
+  }
+
+  takePendingEmail() {
+    if (!this.hasLoginLink) return null;
+    try {
+      const email = localStorage.getItem(this.linkEmailKey);
+      localStorage.removeItem(this.linkEmailKey);
+      return email;
+    } catch {
+      return null;
+    }
   }
 
   get hasLoginLink() {
