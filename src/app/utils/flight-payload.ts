@@ -1,6 +1,5 @@
 import type { FlightInfoPayload } from '../models/flight-info';
 
-// Keep the destination's calendar day and wall-clock time intact.
 export function localArrival(date: Date, time: Date) {
   const pad = (n: number) => String(n).padStart(2, '0');
   return {

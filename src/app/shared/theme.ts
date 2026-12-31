@@ -29,6 +29,6 @@ export class Theme {
     const dark = document.documentElement.classList.toggle('dark');
     this.dark.set(dark);
     try { localStorage.setItem('arrivio-theme', dark ? 'dark' : 'light'); }
-    catch { /* Theme still applies when browser storage is disabled. */ }
+    catch { /* Storage unavailable. */ }
   }
 }

@@ -1,4 +1,3 @@
-// Passenger-facing codes where available. Empty values allow manual entry.
 const carrierCodes = new Map<string, string>([
   ["Advanced Air", 'AN'],
   ["Aer Lingus", 'EI'],

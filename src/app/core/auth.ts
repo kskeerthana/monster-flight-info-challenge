@@ -44,7 +44,7 @@ export class AuthService {
     try {
       localStorage.setItem(this.linkEmailKey, email);
     } catch {
-      // The link still works with manual email confirmation.
+      // Storage blocked. Ask for the email when the link opens.
     }
   }
 

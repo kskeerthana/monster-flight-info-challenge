@@ -54,7 +54,6 @@ export class Flight {
       const value = flightNumber.value.trim();
       const suffix = previous && value.toUpperCase().startsWith(previous)
         ? value.slice(previous.length).trim() : value;
-      // Keep manual codeshares intact. Only replace the selected carrier's prefix.
       flightNumber.setValue(/^\d*$/.test(suffix) ? next + suffix : value);
     });
     this.service.flightNumbers().pipe(takeUntilDestroyed()).subscribe({
