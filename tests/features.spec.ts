@@ -35,7 +35,7 @@ test('requests a reset link without requiring a password', async ({page}) => {
   expect((await request).postDataJSON()).toMatchObject({requestType:'PASSWORD_RESET', email});
   await expect(page.getByText('Sending…')).toBeDisabled();
   release();
-  await expect(page.getByRole('status')).toContainText('check your inbox');
+  await expect(page.locator('form').getByRole('status')).toContainText('check your inbox');
   await page.getByText('Try another email').click();
   await expect(page.getByLabel('Email address')).toBeEditable();
   await page.getByText('Back to sign in').click();
@@ -135,7 +135,7 @@ test('selects arrival time on mobile and submits exact local minutes', async ({p
   await expect(page.getByText('Submitting…')).toBeDisabled();
   await page.locator('form').evaluate(form => (form as HTMLFormElement).requestSubmit());
   finish();
-  await expect(page.getByRole('status')).toContainText('Flight details received');
+  await expect(page.locator('main').getByRole('status')).toContainText('Flight details received');
   expect(count).toBe(1);
   await page.getByText('Submit another flight').click();
   await expect(guests).toHaveValue('1');
