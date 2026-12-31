@@ -110,22 +110,50 @@ function departure(text:string): Partial<Match> {
   return {};
 }
 
-export function ticket(raw:string, barcodes:string[] = []): Match[] {
+// OCR can interleave several columns between a printed FLT NO. and its value.
+// Restrict unlabelled flight numbers and character corrections to named airlines.
+function printedCarriers(text:string, directory:ReadonlyMap<string,string>) {
+  const words = (s:string) => s.toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim();
+  const page = ' ' + words(text) + ' ';
+  const codes = new Set<string>();
+  for (const [name,code] of directory) {
+    if (code.length === 2 && page.includes(' ' + words(name) + ' ')) codes.add(code);
+  }
+  return codes;
+}
+
+function resolveCode(raw:string, codes:Set<string>) {
+  const code = raw.toUpperCase();
+  if (codes.has(code)) return code;
+  const shape = (s:string) => s.replace(/[IL1]/g,'1').replace(/[O0]/g,'0');
+  const possible = [...codes].filter(candidate => shape(candidate) === shape(code));
+  return possible.length === 1 ? possible[0] : undefined;
+}
+
+export function ticket(raw:string, barcodes:string[] = [], directory:ReadonlyMap<string,string> = new Map()): Match[] {
   const text = raw.normalize('NFKC').replace(/[–—]/g,'-')
     .replace(/\b((?:arrival|arr|sta)(?:\s+time)?[\s:.]+)([01]\d|2[0-3])([0-5]\d)\s*(?:hrs?|h)\b/gi,'$1$2:$3')
     .replace(/\b(\d{1,2})\.(\d\d)\s*([ap]\.?m)\b/gi,'$1:$2 $3');
   const legs = barcodes.flatMap(boardingPass);
+  const codes = printedCarriers(text,directory);
   const labels = [...text.matchAll(/\b(?:flight|flt)(?:\s*(?:number|no\.?))?[:#\s-]+([A-Z][A-Z0-9]|\d[A-Z])[\s-]*(\d{1,4}[A-Z]?)\b/gi)];
   if (!labels.length) {
     labels.push(...text.matchAll(/^[ \t]*[A-Za-z][A-Za-z .&'-]{1,45}[\t ]+[•·«»|:*—-][ \t]*([A-Z][A-Z0-9]|\d[A-Z])[ \t-]*(\d{1,4}[A-Z]?)[ \t]*$/gm));
   }
+  if (!labels.length && codes.size) {
+    for (const candidate of text.matchAll(/\b([A-Za-z0-9]{2})[ \t-]*(\d{1,4}[A-Za-z]?)\b/g)) {
+      if (/[A-Za-z]/.test(candidate[1]) && resolveCode(candidate[1],codes)) labels.push(candidate);
+    }
+  }
   if (!labels.length && !legs.length && /\b(?:arriv\w*|arr|sta)\b/i.test(text)) {
     labels.push(...text.matchAll(/^[ \t]*([A-Z]{2}|\d[A-Z])[ -]?(\d{1,4}[A-Z]?)[ \t]*$/gm));
   }
-  const matches = labels.map((label,i) => ({
-    flightNumber:(label[1]+label[2]).toUpperCase(),
+  const parsed = labels.map((label,i) => ({
+    flightNumber:(resolveCode(label[1],codes) ?? label[1].toUpperCase()) + label[2].toUpperCase(),
     ...arrival(labels.length === 1 ? text : text.slice(label.index!+label[0].length,labels[i+1]?.index))
   }));
+  // The detachable stub often repeats the main pass. Keep distinct itineraries.
+  const matches = [...new Map(parsed.map(m => [JSON.stringify(m),m])).values()];
   const hint = matches.length <= 1 && legs.length <= 1 ? departure(text) : {};
   if (!legs.length) return matches.map(match => ({...match,...hint}));
   return legs.map(leg => {

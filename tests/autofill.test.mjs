@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { boardingPass, ticket } from '../src/app/features/autofill/parser.ts';
 
+import { carrierCodes } from '../src/app/features/flight/carriers.ts';
+
 const leg = 'ABC123 JFKSEADL 0042 123Y001A00001100';
 const pass = 'M1' + 'SAMPLE/USER'.padEnd(20) + 'E' + leg;
 
@@ -70,4 +72,19 @@ test('wallet headings and padded barcode numbers agree without guessing an arriv
   const text = 'JetBlue « B6 608\nDeparture Gate\nDec 27 D1';
   assert.deepEqual(ticket(text),[{flightNumber:'B6608',departure:'12-27'}]);
   assert.deepEqual(ticket(text,[raw]),[{flightNumber:'B6608',route:'LAS → FLL',departure:'12-27'}]);
+});
+
+test('interleaved boarding-pass columns and repeated stubs produce one flight', () => {
+  const text = 'AIR INDIA ECONOMY\nBOM TO IDR Al1891\nFLT NO.    GATE    BOARDING\nSEAT  AI1891  07:10';
+  assert.deepEqual(ticket(text,[],carrierCodes), [{flightNumber:'AI1891'}]);
+});
+test('corrects OCR only for an airline printed on the ticket', () => {
+  assert.deepEqual(ticket('Air India\nAl1891',[],carrierCodes),[{flightNumber:'AI1891'}]);
+  assert.deepEqual(ticket('Al1891',[],carrierCodes),[]);
+  assert.deepEqual(ticket('Air India\nSEAT 20F\nGATE 41A\nETK 123456789',[],carrierCodes),[]);
+  assert.deepEqual(ticket('United Airlines\nUA 234',[],carrierCodes),[{flightNumber:'UA234'}]);
+});
+test('keeps distinct arrival dates for a repeated flight number', () => {
+  const text = 'Flight AI1891 Arrival 2027-01-15 Flight AI1891 Arrival 2027-02-13';
+  assert.deepEqual(ticket(text,[],carrierCodes).map(m=>m.date),['2027-01-15','2027-02-13']);
 });

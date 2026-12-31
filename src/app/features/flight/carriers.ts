@@ -1,4 +1,4 @@
-const carrierCodes = new Map<string, string>([
+export const carrierCodes: ReadonlyMap<string, string> = new Map<string, string>([
   ["Advanced Air", 'AN'],
   ["Aer Lingus", 'EI'],
   ["Aero", ''],

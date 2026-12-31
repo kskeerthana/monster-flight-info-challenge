@@ -1,3 +1,4 @@
+import { carrierCodes } from '../flight/carriers';
 import { barcodeRegions } from './regions';
 import { boardingPass, ticket, type Match } from './parser';
 
@@ -109,7 +110,7 @@ export async function scanner() {
 async function extract(image:HTMLCanvasElement, text:string, signal:AbortSignal) {
   const codes = await scanner().then(read => read(image)).catch(() => []);
   signal.throwIfAborted();
-  const known = ticket(text, codes);
+  const known = ticket(text, codes, carrierCodes);
   if (known.length && known.every(item => item.date && item.time)) return known;
   try {
     await load('tesseract.min.js');
@@ -122,7 +123,7 @@ async function extract(image:HTMLCanvasElement, text:string, signal:AbortSignal)
     signal.addEventListener('abort',stop,{once:true});
     try {
       signal.throwIfAborted();
-      const recognized = ticket((await worker.recognize(image)).data.text,codes);
+      const recognized = ticket((await worker.recognize(image)).data.text,codes,carrierCodes);
       if (!known.length) return recognized;
       return known.map(item => {
         const candidates = recognized.filter(other => other.flightNumber === item.flightNumber);
