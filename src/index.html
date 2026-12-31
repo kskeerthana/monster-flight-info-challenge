@@ -44,6 +44,7 @@
   </style>
   <script>
     let theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    try { theme = sessionStorage.getItem('arrivio-theme') || theme; } catch {}
     try { theme = localStorage.getItem('arrivio-theme') || theme; } catch {}
     document.documentElement.classList.toggle('dark', theme === 'dark');
     const configLink = document.createElement('link');

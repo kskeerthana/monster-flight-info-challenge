@@ -269,3 +269,35 @@ test('discards a mismatched address and allows manual confirmation', async ({pag
   await expect(page.getByText('Confirm email')).toBeEnabled();
   expect(await page.evaluate(() => localStorage.getItem('arrivio.pendingEmail'))).toBeNull();
 });
+
+test('keeps the selected theme through sign-in, refresh and sign-out', async ({page}) => {
+  await page.emulateMedia({colorScheme:'light'});
+  await page.reload();
+  await page.getByLabel('Use dark mode').click();
+  const dark = await page.locator('main').evaluate(el => getComputedStyle(el).backgroundColor);
+  await page.getByLabel('Email address').fill(email);
+  await page.getByLabel('Password', {exact:true}).fill('test-only');
+  await page.getByRole('button', {name:/Sign in/}).click();
+  await expect(page).toHaveURL(/\/flight$/);
+  await expect(page.locator('main.flight')).toHaveCSS('background-color', dark);
+  await page.reload();
+  await expect(page.locator('main.flight')).toHaveCSS('background-color', dark);
+  await page.getByRole('button', {name:'Sign out'}).click();
+  await expect(page.locator('main.login')).toHaveCSS('background-color', dark);
+  await expect(page.getByLabel('Use light mode')).toBeVisible();
+});
+
+test('syncs the theme with another sign-in tab', async ({page, context}) => {
+  await page.emulateMedia({colorScheme:'light'});
+  await page.reload();
+  const other = await context.newPage();
+  await other.route('**/firebase.json', route => route.fulfill({
+    json: { apiKey:'test-key', projectId:'demo-arrivio', appId:'demo-app' }
+  }));
+  await other.goto('/login');
+  await expect(other.getByLabel('Use dark mode')).toBeVisible();
+  await page.getByLabel('Use dark mode').click();
+  await expect(other.getByLabel('Use light mode')).toBeVisible();
+  await other.getByLabel('Use light mode').click();
+  await expect(page.locator('html')).toHaveCSS('color-scheme','light');
+});

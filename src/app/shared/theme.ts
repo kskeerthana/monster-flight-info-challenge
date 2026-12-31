@@ -1,9 +1,49 @@
-import { Component, signal } from '@angular/core';
+import { Component, Injectable, inject, signal } from '@angular/core';
+
+const themeKey = 'arrivio-theme';
+
+@Injectable({ providedIn: 'root' })
+class ThemePreference {
+  private readonly selected = signal(document.documentElement.classList.contains('dark'));
+  readonly dark = this.selected.asReadonly();
+
+  constructor() {
+    this.restore();
+    window.addEventListener('storage', event => {
+      if (event.key === themeKey || event.key === null) this.restore();
+    });
+    window.addEventListener('pageshow', () => this.restore());
+  }
+
+  private restore() {
+    try {
+      const value = localStorage.getItem(themeKey);
+      if (value === 'dark' || value === 'light') this.apply(value === 'dark');
+    } catch {
+      // Keep the in-memory preference when storage is blocked.
+    }
+  }
+
+  private apply(dark: boolean) {
+    this.selected.set(dark);
+    document.documentElement.classList.toggle('dark', dark);
+  }
+
+  toggle() {
+    const dark = !this.dark();
+    this.apply(dark);
+    try {
+      localStorage.setItem(themeKey, dark ? 'dark' : 'light');
+    } catch {
+      try { sessionStorage.setItem(themeKey, dark ? 'dark' : 'light'); } catch {}
+    }
+  }
+}
 
 @Component({
   selector: 'app-theme',
   template: `
-    <button type="button" class="theme" (click)="toggle()"
+    <button type="button" class="theme" (click)="preference.toggle()"
       [attr.aria-label]="dark() ? 'Use light mode' : 'Use dark mode'"
       [title]="dark() ? 'Use light mode' : 'Use dark mode'">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -24,11 +64,6 @@ import { Component, signal } from '@angular/core';
   `
 })
 export class Theme {
-  dark = signal(document.documentElement.classList.contains('dark'));
-  toggle() {
-    const dark = document.documentElement.classList.toggle('dark');
-    this.dark.set(dark);
-    try { localStorage.setItem('arrivio-theme', dark ? 'dark' : 'light'); }
-    catch { /* Storage unavailable. */ }
-  }
+  readonly preference = inject(ThemePreference);
+  readonly dark = this.preference.dark;
 }
