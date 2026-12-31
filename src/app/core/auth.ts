@@ -2,6 +2,8 @@ import { inject, Injectable, InjectionToken } from '@angular/core';
 import { Router, CanActivateFn } from '@angular/router';
 import { initializeApp } from 'firebase/app';
 import { Auth, getAuth, browserSessionPersistence, setPersistence,
+  GoogleAuthProvider, signInWithPopup, isSignInWithEmailLink,
+  sendSignInLinkToEmail, signInWithEmailLink,
   sendPasswordResetEmail, signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'firebase/auth';
 
 export const AUTH = new InjectionToken<Auth>('Firebase Auth');
@@ -26,6 +28,25 @@ export class AuthService {
 
   login(email: string, password: string) {
     return signInWithEmailAndPassword(this.auth, email, password);
+  }
+
+  googleLogin() {
+    return signInWithPopup(this.auth, new GoogleAuthProvider());
+  }
+
+  sendLoginLink(email: string) {
+    return sendSignInLinkToEmail(this.auth, email, {
+      url: new URL('/login', location.origin).href,
+      handleCodeInApp: true
+    });
+  }
+
+  get hasLoginLink() {
+    return isSignInWithEmailLink(this.auth, location.href);
+  }
+
+  completeLoginLink(email: string) {
+    return signInWithEmailLink(this.auth, email, location.href);
   }
 
   resetPassword(email: string) {

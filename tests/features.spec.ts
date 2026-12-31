@@ -183,3 +183,24 @@ test('offers recorded flight numbers and accepts a manual override', async ({pag
   await number.press('Tab');
   await expect(number).toHaveValue('B69999');
 });
+
+test('offers Google and completes an email link with a confirmed address', async ({page}) => {
+  await expect(page.getByRole('button', {name:'Continue with Google'})).toBeEnabled();
+  await page.getByText('Email me a sign-in link').click();
+  await page.getByLabel('Email address').fill(email);
+  const outgoing = page.waitForRequest('**/accounts:sendOobCode*');
+  await page.getByText('Send sign-in link').click();
+  expect((await outgoing).postDataJSON()).toMatchObject({
+    requestType:'EMAIL_SIGNIN', email, canHandleCodeInApp:true, continueUrl:'http://localhost:4200/login'
+  });
+  await expect(page.getByRole('status')).toContainText('Check your inbox');
+  await page.route('**/accounts:signInWithEmailLink*', route => route.fulfill({
+    json: {localId:'guest', email, idToken:'fake-token', refreshToken:'fake-refresh', expiresIn:'3600'}
+  }));
+  await page.goto('/login?apiKey=test-key&mode=signIn&oobCode=test-code');
+  await page.getByLabel('Email address').fill(email);
+  const incoming = page.waitForRequest('**/accounts:signInWithEmailLink*');
+  await page.getByText('Confirm email').click();
+  expect((await incoming).postDataJSON()).toMatchObject({email, oobCode:'test-code'});
+  await expect(page).toHaveURL(/\/flight$/);
+});
