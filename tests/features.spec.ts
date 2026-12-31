@@ -193,7 +193,7 @@ test('offers Google and completes an email link automatically in the same browse
   expect((await outgoing).postDataJSON()).toMatchObject({
     requestType:'EMAIL_SIGNIN', email, canHandleCodeInApp:true, continueUrl:'http://localhost:4200/login'
   });
-  await expect(page.getByRole('status')).toContainText('Check your inbox');
+  await expect(page.locator('form').getByRole('status')).toContainText('Check your inbox');
   await page.route('**/accounts:signInWithEmailLink*', route => route.fulfill({
     json: {localId:'guest', email, idToken:'fake-token', refreshToken:'fake-refresh', expiresIn:'3600'}
   }));
