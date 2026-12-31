@@ -20,6 +20,7 @@
     <small>ARRIVAL INFORMATION</small>
     <h1>Flight details</h1>
     <p>Enter the date and local time at your destination.</p>
+    @if (!busy()) { <app-autofill (apply)="applyMatch($event)" /> }
     <form [formGroup]="form" (ngSubmit)="submit()">
       <fieldset [disabled]="busy()">
         @let fields = form.controls;
@@ -30,6 +31,18 @@
           label="Flight number" placeholder="Type or select a flight" browse="Browse flights"
           [empty]="code() ? 'No match. Type the number on your ticket.' : 'Select an airline or type your flight number.'"
           error="Enter the full flight number." />
+        @if (autofilled() && (fields.arrivalDate.invalid || fields.arrivalTime.invalid)) {
+          <div class="wide" role="status">
+            Flight details added. Please enter the
+            @if (fields.arrivalDate.invalid && fields.arrivalTime.invalid) {
+              arrival date and local arrival time.
+            } @else if (fields.arrivalDate.invalid) {
+              arrival date.
+            } @else {
+              local arrival time.
+            }
+          </div>
+        }
         <div class="picker">
           <label for="arrival-date">Arrival date</label>
           <input id="arrival-date" formControlName="arrivalDate" [matDatepicker]="calendar"

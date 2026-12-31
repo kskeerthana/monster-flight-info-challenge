@@ -184,6 +184,48 @@ test('offers recorded flight numbers and accepts a manual override', async ({pag
   await expect(number).toHaveValue('B69999');
 });
 
+test('mobile boarding pass scan waits for review and stops camera', async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.getByLabel('Email address').fill(email);
+  await page.getByLabel('Password', {exact:true}).fill('test-password');
+  await page.getByRole('button', {name:/Sign in/}).click();
+  const number = page.getByLabel('Flight number');
+  await number.fill('AA125');
+  await page.evaluate(() => {
+    const stream = document.createElement('canvas').captureStream();
+    const track = stream.getVideoTracks()[0];
+    Object.defineProperty(navigator,'mediaDevices',{value:{getUserMedia:async()=>stream}});
+    HTMLVideoElement.prototype.play = async () => {};
+    Object.assign(window, {
+      cameraTrack:track,
+      BarcodeDetector:class {
+        static async getSupportedFormats() {return ['qr_code','pdf417','aztec','data_matrix'];}
+        async detect() {
+          return [{rawValue:'M1'+'SAMPLE/USER'.padEnd(20)+'EABC123 JFKSEADL 0042 123Y001A00001100'}];
+        }
+      }
+    });
+  });
+  const autofill = page.locator('app-autofill');
+  await expect(autofill.locator('input[type=file]:visible')).toHaveCount(0);
+  await expect(autofill.getByRole('button')).toHaveCount(2);
+  await page.getByText('Scan pass').click();
+  const chooser = page.waitForEvent('filechooser');
+  await autofill.getByRole('button', {name:/Capture ticket/}).click();
+  await expect((await chooser).element().getAttribute('capture')).resolves.toBe('environment');
+  await autofill.getByRole('button', {name:/Scan barcode/}).click();
+  const choice = page.getByRole('button',{name:/Use Delta Air Lines DL42/});
+  await expect(choice).toBeVisible();
+  expect(await page.evaluate(() => Reflect.get(window,'cameraTrack').readyState)).toBe('ended');
+  await expect(number).toHaveValue('AA125');
+  await choice.click();
+  await expect(number).toHaveValue('DL42');
+  await expect(page.getByRole('status')).toContainText('arrival date and local arrival time');
+  await expect(page.getByText(/Find scheduled arrival/)).toHaveCount(0);
+  await expect(page.locator('#arrival-date')).toHaveValue('');
+  await expect(page.getByRole('button',{name:/Submit flight/})).toBeEnabled();
+});
+
 test('offers Google and completes an email link automatically in the same browser', async ({page}) => {
   await expect(page.getByRole('button', {name:'Continue with Google'})).toBeEnabled();
   await page.getByText('Email me a sign-in link').click();
