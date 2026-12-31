@@ -11,3 +11,9 @@ Use Node.js 22.22 or later in the 22.x series.
 3. Run `npm ci`, then `npm start`. Open [localhost:4200](http://localhost:4200).
 
 Local submissions go to the live API.
+
+Watch Walkthrough:
+https://github.com/user-attachments/assets/ead2c459-0744-4631-b48e-548e9d9a64af
+
+
+
